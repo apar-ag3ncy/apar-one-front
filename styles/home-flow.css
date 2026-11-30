@@ -137,7 +137,8 @@
     linear-gradient(145deg,#192e41 8%,#365667 50%,#87a8b2 96%);
 }
 .is-cinematic .pq-sticky {
-  position:absolute; z-index:1; inset:53.5% 0 auto; transform:translateY(-100%);
+  /* Place the lower strokes of the display line just below the summit. */
+  position:absolute; z-index:1; inset:calc(53% + clamp(14px,2.85vw,46px)) 0 auto; transform:translateY(-100%);
   width:min(86%,1650px); height:auto; min-height:0; margin:auto; padding:0;
 }
 .is-cinematic .pq-copy {
@@ -166,7 +167,7 @@
 .pq-scene::after {top:auto; height:18%; background:linear-gradient(0deg,var(--paper),transparent);}
 @media (max-aspect-ratio:4/5) {
   .alpine-art {background-image:url('/textures/quote-alpine-tall.webp');}
-  .is-cinematic .pq-sticky {top:51%; width:90%;}
+  .is-cinematic .pq-sticky {width:90%; top:52.5%;}
   .is-cinematic .pq-copy {font-size:clamp(38px,12.6vw,112px);}
   .pq-copy .pq-line:first-child {font-size:.49em;}
 }
