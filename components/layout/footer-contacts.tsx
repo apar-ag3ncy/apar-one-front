@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HoverText } from "@/components/motion/hover-text";
 
 /* Brand social glyphs in their own colours (Simple Icons paths). */
@@ -53,6 +54,7 @@ export function FooterContacts({ icons = true }: { icons?: boolean }) {
         <span className="fcol-h">Studio</span>
         <span>Vile Parle East,</span>
         <span>Mumbai, India</span>
+        <Link href="/careers">Careers</Link>
       </div>
       <div className="fcol">
         <span className="fcol-h">Social</span>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { PeopleOfApar } from "@/components/layout/cosmic-footer";
 
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TeamPage() {
-  return <main className="team-page"><PeopleOfApar /></main>;
+  return <main className="team-page"><PeopleOfApar /><div className="wrap"><Link className="btn" href="/careers">Explore careers at APĀR</Link></div></main>;
 }

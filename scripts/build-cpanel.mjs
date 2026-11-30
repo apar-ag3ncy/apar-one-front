@@ -36,6 +36,10 @@ try {
   });
   if (build.status !== 0) throw new Error('Static export failed');
   await fs.cp(path.join(source, 'out'), path.join(destination, 'public'), { recursive: true });
+  const careersApi = path.join(destination, 'public/api/careers');
+  await fs.cp(path.join(root, 'deploy/cpanel/careers'), careersApi, { recursive: true });
+  const listings = JSON.parse(await fs.readFile(path.join(root, 'lib/careers.json'), 'utf8'));
+  await fs.writeFile(path.join(careersApi, 'roles.json'), JSON.stringify(Object.fromEntries(listings.map(r => [r.slug, r.title]))));
   const api = path.join(destination, 'public/api/voice-feedback');
   await fs.mkdir(api, { recursive: true });
   // PHP saves privately on this hosting account. No external storage credentials.

@@ -17,6 +17,8 @@ export function sourceGraph() {
     const base = specifier.startsWith("@/") ? specifier.slice(2)
       : specifier.startsWith(".") ? path.normalize(path.join(path.dirname(file), specifier)) : null;
     if (!base) return null;
+    // JSON role data is an importable leaf when resolveJsonModule is enabled.
+    if (base.endsWith(".json") && fs.statSync(base, { throwIfNoEntry: false })?.isFile()) return base;
     return [base, ...[".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"].map(ext => base + ext)]
       .find(candidate => files.includes(candidate)) ?? null;
   };

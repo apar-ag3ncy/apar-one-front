@@ -3,6 +3,10 @@
 $root = realpath($_SERVER['DOCUMENT_ROOT']);
 $url = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = rawurldecode($url ?: '/');
+if (rtrim($path, '/') === '/api/careers') {
+    require $root . '/api/careers/index.php';
+    return true;
+}
 if ($path === '/api/voice-feedback' || $path === '/api/voice-feedback/') {
     require $root . '/api/voice-feedback/index.php';
     return true;

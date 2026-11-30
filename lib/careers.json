@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "graphic-designer", "title": "Graphic Designer", "discipline": "Design",
+    "intro": "Give a brand a visual language that works on a jewellery box, in a campaign and on a phone.",
+    "work": ["Develop concepts, layouts and type treatments from a creative brief.", "Build campaign artwork and adapt it across print, social and digital formats."],
+    "sample": "Share an identity or campaign and tell us which design decisions were yours.",
+    "project": "girvaan", "client": "Girvaan"
+  },
+  {
+    "slug": "video-editor", "title": "Video Editor", "discipline": "Post-production",
+    "intro": "Find the story in the footage. Shape campaign films and social edits through rhythm, sound and a considered cut.",
+    "work": ["Cut footage into short films, reels and campaign variations.", "Work with the shoot team on selects, sound, colour and final delivery."],
+    "sample": "Share a finished edit and describe one choice you made in the cut.",
+    "project": "chheda", "client": "Chheda Jewellers"
+  },
+  {
+    "slug": "camera-operator", "title": "Cinematographer / Camera Operator", "discipline": "Production",
+    "intro": "Bring products and people into focus on set, from a close-up of a stone to a portrait in natural light.",
+    "work": ["Turn the creative brief into shot lists, lighting plans and camera setups.", "Shoot brand films and vertical content, then hand off organised footage to the editor."],
+    "sample": "Share a reel or shoot and tell us what you lit, framed or operated.",
+    "project": "chheda", "client": "Chheda Jewellers"
+  },
+  {
+    "slug": "social-media-manager", "title": "Social Media Manager", "discipline": "Social",
+    "intro": "Plan what a brand says throughout the month and use the audience’s response to shape its next post.",
+    "work": ["Build editorial calendars and brief designers, editors and writers.", "Coordinate publishing, listen to the community and report on what resonated."],
+    "sample": "Share a channel or campaign you managed and one change you made from audience feedback.",
+    "project": "maison-mireyaa", "client": "Maison Mireyaa"
+  },
+  {
+    "slug": "copywriter", "title": "Copywriter", "discipline": "Creative",
+    "intro": "Find the words that make a brand recognisable across campaign headlines, film scripts and social copy.",
+    "work": ["Develop concepts and scripts with designers and art directors.", "Shape a consistent voice across formats and revise copy through feedback."],
+    "sample": "Share a script, campaign or writing sample and explain the brief in a line.",
+    "project": "maison-mireyaa", "client": "Maison Mireyaa"
+  },
+  {
+    "slug": "performance-marketer", "title": "Performance Marketer", "discipline": "Paid media",
+    "intro": "Connect creative decisions with campaign results and help the team decide what to test next.",
+    "work": ["Plan paid campaigns, monitor budgets and check that tracking works.", "Compare creative variants and turn results into a practical brief for the next round."],
+    "sample": "Share a campaign summary or anonymised case study and describe the decision you owned.",
+    "project": "girvaan", "client": "Girvaan"
+  },
+  {
+    "slug": "open-application", "title": "Open application", "discipline": "Across the studio",
+    "intro": "If your practice sits between roles, tell us what you make and where you would like to contribute.",
+    "work": [], "sample": "Choose one project that represents your practice and tell us what you contributed.",
+    "project": "", "client": ""
+  }
+]
