@@ -4,9 +4,11 @@ import {
   Vector2, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import {
-  cloudFragment, cloudVertex, mountainFragment, mountainVertex, snowFragment, snowVertex, tileFragment,
+  cloudFragment, cloudVertex, mountainFragment, mountainVertex, nightFragment, snowFragment, snowVertex, tileFragment,
 } from './shaders';
 import { createTerrain } from './terrain';
+import { createClimber, STEP_LENGTH } from './climber';
+import { createAurora } from '@/components/journey/aurora';
 
 const MAX_FLAKES = 52;
 
@@ -40,11 +42,18 @@ export async function createAlpineScene(canvas: HTMLCanvasElement) {
     viewport: { value: new Vector2() }, resolution: { value: new Vector2() }, pixelRatio: { value: 1 },
     cell: { value: new Vector2() }, grid: { value: new Vector2() }, viewportFraction: { value: new Vector2() },
     seam: { value: 1 }, radius: { value: 1 }, relief: { value: relief.texture }, clouds: { value: clouds.texture },
+    pan: { value: 0 }, anchor: { value: new Vector2() }, figureSize: { value: 1 }, distanceWalked: { value: 0 },
   };
   const ridge = new Mesh(createTerrain(heights), new ShaderMaterial({
     uniforms, vertexShader: mountainVertex, fragmentShader: mountainFragment, side: DoubleSide,
   }));
   const quad = new PlaneGeometry(2, 2);
+  const nightSky = new Mesh(quad, new ShaderMaterial({
+    uniforms, vertexShader: cloudVertex, fragmentShader: nightFragment, transparent: true, depthWrite: false, depthTest: false,
+  }));
+  const aurora = createAurora({ aspect:uniforms.aspect, progress:uniforms.progress,
+    clockTime:uniforms.time, pointer:{value:new Vector2()} },'alpine');
+  const climber=createClimber(uniforms.viewport.value,uniforms.anchor.value);
   const mist = new Mesh(quad, new ShaderMaterial({
     uniforms, vertexShader: cloudVertex, fragmentShader: cloudFragment, depthTest: false, depthWrite: false,
   }));
@@ -57,11 +66,12 @@ export async function createAlpineScene(canvas: HTMLCanvasElement) {
     transparent: true, depthTest: false, depthWrite: false,
   }));
   ridge.frustumCulled = mist.frustumCulled = tiles.frustumCulled = snow.frustumCulled = false;
-  snow.renderOrder = 1;
+  nightSky.frustumCulled=false;
+  nightSky.renderOrder=-2; aurora.renderOrder=-1; snow.renderOrder=3;
   terrainScene.add(ridge);
   cloudScene.add(mist);
-  output.add(tiles, snow);
-  let lastTerrainProgress = NaN;
+  output.add(nightSky,aurora,tiles,climber.mesh,snow);
+  let lastTerrainProgress = NaN, lastPan=NaN;
 
   return {
     resize(w: number, h: number) {
@@ -87,14 +97,30 @@ export async function createAlpineScene(canvas: HTMLCanvasElement) {
       snow.geometry.setDrawRange(0, Math.min(MAX_FLAKES, Math.max(8, Math.round(w * h / 30_000))));
       lastTerrainProgress = NaN;
     },
-    draw(time: number, progress: number, gust: number) {
+    draw(time: number, progress: number, gust: number, tailSeconds=0) {
       uniforms.time.value = time;
       uniforms.progress.value = progress;
       uniforms.gust.value = gust;
-      if (!Number.isFinite(lastTerrainProgress) || Math.abs(progress - lastTerrainProgress) > .0003) {
+      const {x:w,y:h}=uniforms.viewport.value;
+      const climb=Math.max(0,(progress-.07)/.93);
+      // At a twenty-second pace the figure takes 34 alternating uphill steps.
+      const steps=34*climb+tailSeconds*1.7;
+      const size=Math.min(38,Math.max(24,h*.042))*(.84+.16*climb);
+      const distance=steps*STEP_LENGTH, startX=w*.26;
+      const x=startX+w*.25*(1-Math.exp(-34*STEP_LENGTH*climb*size/(w*.44)));
+      const reveal=Math.min(1,progress/.29);
+      const y=h*(.09+.24*reveal*reveal*(3-2*reveal)+.11*climb);
+      uniforms.anchor.value.set(x,y);
+      uniforms.figureSize.value=size;
+      uniforms.distanceWalked.value=distance;
+      uniforms.pan.value=Math.max(0,distance*size-(x-startX));
+      nightSky.visible=progress>.35; aurora.visible=progress>.48;
+      climber.pose(steps,size,uniforms.cell.value.y/uniforms.pixelRatio.value,Math.min(1,Math.max(0,(progress-.105)/.10)));
+      if (!Number.isFinite(lastTerrainProgress) || Math.abs(progress - lastTerrainProgress) > .0003 || Math.abs(uniforms.pan.value-lastPan)>.35) {
         renderer.setRenderTarget(relief);
         renderer.render(terrainScene, camera);
         lastTerrainProgress = progress;
+        lastPan=uniforms.pan.value;
       }
       renderer.setRenderTarget(clouds);
       renderer.render(cloudScene, camera);
@@ -105,6 +131,7 @@ export async function createAlpineScene(canvas: HTMLCanvasElement) {
       relief.dispose(); clouds.dispose();
       ridge.geometry.dispose(); snow.geometry.dispose(); quad.dispose();
       ridge.material.dispose(); mist.material.dispose(); tiles.material.dispose(); snow.material.dispose();
+      nightSky.material.dispose(); aurora.geometry.dispose(); aurora.material.dispose(); climber.dispose();
       renderer.dispose();
     },
   };

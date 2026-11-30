@@ -16,12 +16,13 @@
   /* These selectors also apply to SSR, before JS chooses the static wrappers. */
   [data-static-reveal], [data-static-word], .hero-beam-in,
   .hero-beam .hb-wordmark, .hero-beam .gwi, .hero-beam .hero-actions,
-  .hero-beam .scroll-cue, .hover-text-letter, .pq-copy,
+  .hero-beam .scroll-cue, .hover-text-letter, .progressive-quote:not(.is-cinematic) .pq-copy,
   .manifesto-chapter, .flow-letter-stack {
     animation:none!important; transition:none!important;
     opacity:1!important; visibility:visible!important; transform:none!important;
     will-change:auto!important;
   }
+  .is-cinematic .pq-scene .pq-copy { transform:none; }
   .apar-logo,.faq-label,.faq-a p,.vc-caption,.vc-panel,.aesthetic-guide {
     animation:none!important; transition:none!important;
   }

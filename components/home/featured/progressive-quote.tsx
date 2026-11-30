@@ -16,7 +16,9 @@ export function ProgressiveQuote({ id, text, dark = false }: {
 
   return <section id={id}
     className={`progressive-quote${cinematic ? " is-cinematic" : ""}${dark ? " is-dark" : ""}`}
-    aria-labelledby={`${id}-quote`}>
+    aria-labelledby={`${id}-quote`}
+    aria-describedby={cinematic ? `${id}-scene-description` : undefined}>
     {cinematic ? <div className="pq-scene">{copy}<AlpineArt /></div> : copy}
+    {cinematic && <span id={`${id}-scene-description`} hidden>An orange-clad climber follows a snowy ridge as daylight gives way to the northern lights.</span>}
   </section>;
 }

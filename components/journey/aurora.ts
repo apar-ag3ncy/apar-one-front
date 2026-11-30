@@ -4,11 +4,12 @@ import { clientsPortal } from './film-shader';
 // Project a folded sheet of light above the horizon. Where the sheet turns
 // back on itself, the overlapping folds add light naturally.
 export function createAurora(uniforms: {
-  aspect: { value: number }; pixelHeight: { value: number }; journey: { value: number };
+  aspect: { value: number }; pixelHeight?: { value: number }; journey?: { value: number };
+  progress?: { value: number };
   clockTime: { value: number }; pointer: { value: Vector2 };
-}) {
+}, view: 'journey' | 'alpine' = 'journey') {
   const material = new ShaderMaterial({
-    uniforms, transparent: true, blending: AdditiveBlending, side: DoubleSide,
+    uniforms, defines: view === 'alpine' ? { ALPINE: 1 } : {}, transparent: true, blending: AdditiveBlending, side: DoubleSide,
     forceSinglePass: true, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: `
       uniform float aspect, journey, clockTime;
@@ -31,8 +32,12 @@ export function createAurora(uniforms: {
         sky.x *= min(1., aspect / 1.45);
         sky += pointer * (.035 / depth);
         // Lift the same folds into the sky as the Clients floor comes into view.
+        #ifdef ALPINE
+        sky.y = .29 + .68 * sky.y;
+        #else
         float landing = smoothstep(4., 5., journey);
         sky.y = mix(sky.y, .19 + .82 * sky.y, landing);
+        #endif
         framing = vec2(sky.x / aspect, sky.y);
         sheet = vec2(along, altitude);
         activity = .60 + .27 * sin(swell - .4) + .13 * cos(2.6 * along - t);
@@ -40,6 +45,7 @@ export function createAurora(uniforms: {
       }`,
     fragmentShader: `
       uniform float clockTime, journey, aspect, pixelHeight;
+      uniform float progress;
       varying vec2 sheet, framing;
       varying float activity;
       ${clientsPortal}
@@ -65,6 +71,9 @@ export function createAurora(uniforms: {
         colour = mix(colour, vec3(.51,.35,.68), crown);
         float glow = edge * (green + .16 * crown) * (1. - smoothstep(.61,1.,h));
         float readingLight = mix(.53, 1., smoothstep(.14, .76, length(framing * vec2(1.,1.45))));
+        #ifdef ALPINE
+        float fade = smoothstep(.48,.79,progress);
+        #else
         float fade = smoothstep(3.79,3.98,journey) * (1. - smoothstep(5.18,5.45,journey));
         if (journey > 4.) {
           vec2 p = gl_FragCoord.xy * (2. / pixelHeight) - vec2(aspect, 1.);
@@ -75,6 +84,7 @@ export function createAurora(uniforms: {
           float aboveCopy = smoothstep(.26, .65, p.y);
           readingLight = mix(readingLight, mix(.32, .92, aboveCopy), smoothstep(4., 5., journey));
         }
+        #endif
         gl_FragColor = vec4(colour, glow * filaments * activity * readingLight * fade);
       }`,
   });

@@ -122,8 +122,7 @@
  .flow-logo-group[aria-hidden="true"]{display:none;}
 }
 
-/* Both sides meet at the beam's actual base colour. Only the artwork fades;
-   headings and controls keep their contrast. No extra scroll track or pin. */
+/* Match the opening alpine sky to the beam above it. */
 .meeting-home>.hero-beam{background:#120302;}
 /* A small static overlay avoids masking the full-resolution WebGL canvas. */
 .meeting-home>.hero-beam::after{content:"";position:absolute;inset:auto 0 0;height:var(--studio-join);z-index:1;pointer-events:none;
@@ -159,13 +158,30 @@
 .alpine-art {
   z-index:2; background:url('/textures/quote-alpine-wide.webp') center / cover no-repeat;
 }
+.is-cinematic[data-ascent-static] .alpine-art {background-image:var(--climb-still);}
+.is-cinematic {--climb-still:url('/textures/quote-ascent-wide.webp');}
+@media (prefers-reduced-motion:reduce), (scripting:none) {
+  .is-cinematic .alpine-art {background-image:var(--climb-still);}
+}
 .alpine-art[data-painted] {background-image:none;}
 .alpine-art canvas {display:block; visibility:hidden;}
 .alpine-art[data-painted] canvas {visibility:visible;}
 .pq-scene::before,.pq-scene::after {content:""; z-index:3;}
 .pq-scene::before {height:18%; background:linear-gradient(#120302,rgba(18,3,2,.30) 36%,transparent);}
 .pq-scene::after {top:auto; height:18%; background:linear-gradient(0deg,var(--paper),transparent);}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  .progressive-quote.is-cinematic:not([data-ascent-static]) {
+    height:calc(100svh - var(--compact-nav-height,70px) + clamp(1800px,460svh,5000px));
+  }
+  .is-cinematic:not([data-ascent-static]) .pq-scene {
+    position:sticky; top:var(--compact-nav-height,70px); min-height:0;
+  }
+  .pq-scene .pq-copy {opacity:var(--quote-visibility,1);transform:translateX(var(--quote-drift,0px));}
+  .pq-scene::after {opacity:var(--ascent-edge,1);}
+  .pq-scene::before {opacity:var(--quote-visibility,1);}
+}
 @media (max-aspect-ratio:4/5) {
+  .is-cinematic {--climb-still:url('/textures/quote-ascent-tall.webp');}
   .alpine-art {background-image:url('/textures/quote-alpine-tall.webp');}
   .is-cinematic .pq-sticky {width:90%; top:52.5%;}
   .is-cinematic .pq-copy {font-size:clamp(38px,12.6vw,112px);}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BoxTracker, Comet, LIFE, PopTexture, TILE_CELL, TILE_GLSL, snapToTiles, tilePitch } from "@/lib/comet";
+import { BEAM_PALETTE_GLSL, BoxTracker, Comet, LIFE, PopTexture, TILE_CELL, TILE_GLSL, snapToTiles, tilePitch } from "@/lib/comet";
 
 /**
  * PixelDome - an Algolia-style hero beam: ONE single curved strip of light,
@@ -76,10 +76,7 @@ uniform float uRide;       // movement impulse, smoothly settles to zero
 //   pale lavender (192,190,236) -> pale rose (236,196,190) crest,
 //   electric blue (58,55,235)  -> brand red #EE3926 (238,57,38) glow,
 //   fades = the vivid hue scaled toward the warm near-black base.
-const vec3 C_LIGHT = vec3(0.925, 0.770, 0.745);      // pale rose - thin bright crest
-const vec3 C_HOT   = vec3(0.9333, 0.2235, 0.1490);   // brand red #EE3926 - the beam colour
-const vec3 C_MID   = vec3(0.6720, 0.1609, 0.1073);   // #EE3926 * 0.72 - body stays a true #EE3926 red, never maroon
-const vec3 C_DARK  = vec3(0.0840, 0.0201, 0.0134);   // #EE3926 * 0.09 - fade end, same hue
+${BEAM_PALETTE_GLSL}
 
 ${TILE_GLSL}
 

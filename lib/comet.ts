@@ -23,6 +23,14 @@ export const TAU = 0.045; // head ease time constant (s)
 export const REACH = 3.2 * SIG_H; // how far (in canvas heights) a splat can still light a tile
 export const TILE_CELL = 10; // tile height in css px; the width is 1.5x (3:2)
 
+// Shared by the pixel beam and the high clouds above the studio quote.
+export const BEAM_PALETTE_GLSL = `
+const vec3 C_LIGHT = vec3(0.925, 0.770, 0.745);
+const vec3 C_HOT   = vec3(0.9333, 0.2235, 0.1490); // APAR #EE3926
+const vec3 C_MID   = vec3(0.6720, 0.1609, 0.1073);
+const vec3 C_DARK  = vec3(0.0840, 0.0201, 0.0134);
+`;
+
 /** Whole-device-pixel tile pitch, groove and corner radius for a device ratio. */
 export function tilePitch(dpr: number) {
   const cellY = Math.max(4, Math.round(TILE_CELL * dpr));

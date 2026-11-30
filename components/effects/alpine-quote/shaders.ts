@@ -1,4 +1,5 @@
-import { TILE_GLSL } from '@/lib/comet';
+import { BEAM_PALETTE_GLSL, TILE_GLSL } from '@/lib/comet';
+import { trailProfile } from './climber';
 
 // Mount Shuksan relief from USGS elevation data via Mapzen Terrain Tiles.
 // Terrarium z12/x663–665/y1409, converted to integer metres (RG) and a baked
@@ -18,7 +19,8 @@ float grain(vec2 p) {
 `;
 
 export const mountainVertex = `
-uniform float aspect, progress;
+uniform float aspect, progress, pan;
+uniform vec2 viewport;
 attribute float horizon;
 uniform vec2 viewportFraction;
 varying vec3 faceNormal;
@@ -28,11 +30,13 @@ void main() {
   exposure = horizon;
   faceNormal = normal;
   altitude = position.y;
-  float travel = progress-.5;
+  float travel = progress;
   depthKm = 7.1-position.z-.55*travel;
   float lens = mix(4.2,5.25,smoothstep(.60,1.55,aspect));
-  vec2 projected = vec2((position.x-.30*travel)/aspect,altitude-2.58) * lens / depthKm;
-  projected += vec2(.10,-.065+.045*travel);
+  float cameraX=2.7*(1.-exp(-pan/viewport.y));
+  lens*=1.+.18*smoothstep(.12,.65,progress);
+  vec2 projected = vec2((position.x-cameraX)/aspect,altitude-2.58) * lens / depthKm;
+  projected += vec2(.10,-.065+.19*smoothstep(.09,.64,travel));
   projected = (projected-vec2(-1.,1.))*viewportFraction+vec2(-1.,1.);
   gl_Position = vec4(projected*depthKm, .10*depthKm-1., depthKm);
 }`;
@@ -56,8 +60,22 @@ export const cloudVertex = `
 varying vec2 screenUV;
 void main(){ screenUV=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 
+export const nightFragment = `
+varying vec2 screenUV;
+uniform float progress,aspect,pan;
+uniform vec2 viewport;
+void main(){
+  float night=smoothstep(.35,.76,progress);
+  vec3 sky=mix(vec3(.10,.21,.27),vec3(.018,.037,.085),smoothstep(.34,.96,screenUV.y));
+  vec2 grid=screenUV*vec2(aspect,1.)*220.+vec2(pan/viewport.y*12.,0.);
+  float seed=fract(sin(dot(floor(grid),vec2(19.73,57.81)))*5473.2);
+  float star=step(.983,seed)*(1.-smoothstep(.03,.19,length(fract(grid)-.5)));
+  gl_FragColor=vec4(sky+star*.56*smoothstep(.44,.79,screenUV.y),night);
+}`;
+
 export const cloudFragment = `
 ${noise}
+${BEAM_PALETTE_GLSL}
 uniform float aspect, time, progress, gust;
 varying vec2 screenUV;
 float billows(vec2 p) {
@@ -72,8 +90,11 @@ void main() {
   float wind=time*.048;
   // High cirrus drifts slowly. The nearer bank crosses the lens on the exit.
   float cirrus=billows(vec2(x*2.8-wind*.42, y*21.+x*1.8));
-  float wisps=smoothstep(.42,.79,cirrus)*smoothstep(.40,.85,y)*.24;
-  float exitMist=smoothstep(.52,.98,progress);
+  float night=smoothstep(.35,.76,progress);
+  float wisps=smoothstep(.39,.76,cirrus)*smoothstep(.56,.80,y)*.80*(1.-.94*night);
+  vec3 cirrusColour=mix(C_MID,C_HOT,smoothstep(.42,.66,cirrus));
+  cirrusColour=mix(cirrusColour,C_LIGHT,.46*smoothstep(.65,.81,cirrus));
+  float exitMist=.5*(1.-night);
   vec2 advect=vec2(x*2.65-wind-progress*.94, y*5.4+.24*gust);
   float broad=billows(advect+vec2(2.7,.08*wind));
   float small=billows(advect*2.9+vec2(-.28*wind,broad*1.7));
@@ -82,18 +103,23 @@ void main() {
   float fog=smoothstep(-.034,.115,thickness);
   float valley=exp(-abs(y-(.37+.08*sin(x*2.+.5)))*21.);
   float veil=valley*smoothstep(.34,.76,small)*.19;
-  float density=1.-(1.-wisps)*(1.-veil)*(1.-fog*(.74+.25*small));
+  float mist=1.-(1.-veil)*(1.-fog*(.74+.25*small));
   vec3 shade=vec3(.33,.43,.52), light=vec3(.85,.90,.94);
   float rim=1.-smoothstep(-.012,.095,thickness);
   vec3 colour=mix(shade,light,clamp(.24+small*.57+rim*.28+exitMist*.18,0.,1.));
-  gl_FragColor=vec4(colour,density);
+  colour=mix(colour,colour*vec3(.34,.51,.62),night);
+  float visibleWisps=wisps*(1.-mist);
+  float density=mist+visibleWisps;
+  gl_FragColor=vec4((colour*mist+cirrusColour*visibleWisps)/max(density,.0001),density);
 }`;
 
 export const tileFragment = `
 ${TILE_GLSL}
+${trailProfile}
+${noise}
 uniform sampler2D relief, clouds;
-uniform vec2 resolution, cell, grid;
-uniform float seam, radius;
+uniform vec2 resolution, cell, grid, viewport, anchor;
+uniform float seam, radius, progress, distanceWalked, figureSize;
 varying vec2 screenUV;
 void main() {
   vec2 px = vec2(gl_FragCoord.x, resolution.y-gl_FragCoord.y);
@@ -109,11 +135,32 @@ void main() {
   mountain.rgb = mix(mountain.rgb,vec3(.97,.985,1.),beam);
   vec3 edge = tileMask(px,cell,seam,radius);
   // Soften the shared beam groove on this denser grid. Each tile face keeps one shade.
-  mountain.rgb *= 1.-.16*max(max(edge.x*.38,edge.y*.55),edge.z*.8);
+  float groove=1.-.16*max(max(edge.x*.38,edge.y*.55),edge.z*.8);
+  float night=smoothstep(.35,.76,progress);
+  mountain.rgb *= groove*mix(vec3(1.),vec3(.36,.52,.67),night);
   vec4 mist = texture2D(clouds,screenUV);
   float covered = mountain.a*(1.-mist.a);
   float alpha = mist.a+covered;
-  gl_FragColor = vec4((mist.rgb*mist.a+mountain.rgb*covered)/max(alpha,.0001),alpha);
+  vec3 colour=mist.rgb*mist.a+mountain.rgb*covered;
+  if(progress>.045){
+    vec2 css=(id+.5)*cell/resolution*viewport;
+    float s=distanceWalked+(css.x-anchor.x)/figureSize;
+    float depth=(anchor.y-(viewport.y-css.y))/figureSize+ground(s)-ground(distanceWalked);
+    if(depth>=0.){
+      // This crest and the climber's boot contacts use the same world-space profile.
+      vec2 drift=vec2(s*.24-depth*.34,depth*.54+s*.17);
+      float broad=grain(drift);
+      float fold=.70*broad+.30*grain(drift*3.+vec2(broad*1.4,.6));
+      float windLip=exp(-depth*2.7);
+      vec3 ice=mix(vec3(.29,.41,.54),vec3(.75,.83,.88),fold);
+      ice=mix(ice,vec3(.92,.96,.98),windLip*.8);
+      ice*=mix(vec3(1.),vec3(.55,.69,.82),night)*groove;
+      float arrival=smoothstep(.045,.20,progress);
+      colour=mix(colour,ice,arrival);
+      alpha=mix(alpha,1.,arrival);
+    }
+  }
+  gl_FragColor = vec4(colour/max(alpha,.0001),alpha);
 }`;
 
 export const snowVertex = `
