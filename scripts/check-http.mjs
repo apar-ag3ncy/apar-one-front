@@ -85,10 +85,19 @@ export function discoverTargets(root) {
         if (!entry.name.startsWith("_") && !entry.name.startsWith("@")) walk(path.join(dir, entry.name), [...parts, entry.name]);
       } else if (/^page\.[jt]sx?$/.test(entry.name)) {
         const segments = parts.filter(part => !/^\(.*\)$/.test(part));
-        if (segments.some(part => part.includes("["))) {
-          if (segments.join("/") !== "work/[slug]") throw new Error(`Unsupported dynamic page: ${segments.join("/")}`);
+        const route = segments.join("/");
+        if (route === "work/[slug]") {
           for (const slug of slugs) routes.add(`/work/${encodeURIComponent(slug)}`);
-        } else routes.add(`/${segments.join("/")}`);
+        } else if (route === "careers/[role]") {
+          const listings = JSON.parse(fs.readFileSync(path.join(root, "lib/careers.json"), "utf8"));
+          for (const { slug } of listings) {
+            if (typeof slug !== "string" || !slug.trim()) throw new Error("Missing slug in careers catalogue");
+            const rolePath = `/careers/${encodeURIComponent(slug)}`;
+            if (routes.has(rolePath)) throw new Error(`Duplicate careers route: ${rolePath}`);
+            routes.add(rolePath);
+          }
+        } else if (route.includes("[")) throw new Error(`Unsupported dynamic page: ${route}`);
+        else routes.add(`/${route}`);
       }
     }
   }
@@ -286,6 +295,7 @@ export async function runSmoke(options, transport = fetch) {
     checks.push({ kind, url, ...details, sampledBytes: body.length, outcome: issues.length ? "fail" : "pass", issues, ...extra });
   };
   const missing = ["/__http-smoke-missing__", "/work/__http-smoke-missing__", ...Object.getOwnPropertyNames(Object.prototype).map(key => `/work/${encodeURIComponent(key)}`)];
+  if (targets.routes.includes("/careers")) missing.push("/careers/__http-smoke-missing__");
   const pages = [...targets.routes.map(route => ({ route, expected: DEVELOPMENT_ONLY_ROUTES.has(route) ? 404 : 200 })), ...missing.map(route => ({ route, expected: 404 }))];
   await pool(pages, options.concurrency, async ({ route, expected }) => {
     const url = new URL(route, options.baseUrl).href;

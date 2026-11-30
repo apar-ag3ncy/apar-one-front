@@ -10,9 +10,12 @@ async function checkRoutes(t, overrides = {}) {
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const files = {
     "app/page.tsx": "",
+    "app/careers/page.tsx": "",
+    "app/careers/[role]/page.tsx": "",
     "app/journey/page.tsx": "",
     "app/work/[slug]/page.tsx": "",
     "lib/cases/index.ts": "export const CASES = {\n chheda: chheda,\n};\n",
+    "lib/careers.json": JSON.stringify([{ slug: "graphic-designer" }, { slug: "open-application" }]),
     "lib/client-voices.ts": "export const CLIENT_VOICES = [];\n",
   };
   for (const [file, source] of Object.entries(files)) {
@@ -34,7 +37,7 @@ async function checkRoutes(t, overrides = {}) {
     }
     const asset = assets[pathname];
     if (asset) return new Response(asset[1], { headers: { "Content-Type": asset[0] } });
-    const status = overrides[pathname] ?? (["/", "/work/chheda"].includes(pathname) ? 200 : 404);
+    const status = overrides[pathname] ?? (["/", "/work/chheda", "/careers", "/careers/graphic-designer", "/careers/open-application"].includes(pathname) ? 200 : 404);
     return new Response(html, { status, headers: { "Content-Type": "text/html" } });
   };
   return runSmoke(parseOptions(["https://fixture.invalid", "--source-root", root, "--require-voice"], {}), transport);
@@ -48,6 +51,16 @@ test("production smoke accepts the private journey preview's 404 while checking 
   assert.equal(journey[0].expectedStatus, 404);
   assert.equal(journey[0].outcome, "pass");
   assert.ok(report.checks.some(check => check.url === "https://fixture.invalid/work/chheda" && check.outcome === "pass"));
+});
+
+test("production smoke checks each listed careers role and rejects an unknown one", async t => {
+  const report = await checkRoutes(t, { "/careers/graphic-designer": 404, "/careers/__http-smoke-missing__": 200 });
+  const careers = report.checks.filter(check => check.url?.startsWith("https://fixture.invalid/careers/"));
+  assert.deepEqual(careers.map(({ url, expectedStatus, outcome }) => [new URL(url).pathname, expectedStatus, outcome]).sort(), [
+    ["/careers/__http-smoke-missing__", 404, "fail"],
+    ["/careers/graphic-designer", 200, "fail"],
+    ["/careers/open-application", 200, "pass"],
+  ]);
 });
 
 test("production smoke fails if the private preview is exposed or a public case disappears", async t => {
