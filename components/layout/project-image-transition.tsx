@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { Flip } from "gsap/Flip";
 import { getLenis } from "@/lib/scroll-state";
 
 export interface ProjectImage {
@@ -26,7 +25,6 @@ export function ProjectImageTransition({ image, reveal, onCovered, onComplete }:
   useEffect(() => { callbacks.current = { onCovered, onComplete }; }, [onCovered, onComplete]);
 
   useEffect(() => {
-    gsap.registerPlugin(Flip);
     const html = document.documentElement;
     const overflow = html.style.overflow;
     const gutter = html.style.scrollbarGutter;
@@ -85,10 +83,13 @@ export function ProjectImageTransition({ image, reveal, onCovered, onComplete }:
       raf = requestAnimationFrame(() => {
         if (disposed) return;
         const rect = figure.getBoundingClientRect();
-        const state = Flip.getState(panel);
-        gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: getComputedStyle(figure).borderRadius });
+        const start = panel.getBoundingClientRect();
         animation = gsap.timeline();
-        animation.add(Flip.from(state, { duration: .68, ease: "power3.inOut" }), 0);
+        animation.to(panel, {
+          x: rect.left - start.left, y: rect.top - start.top,
+          width: rect.width, height: rect.height, borderRadius: getComputedStyle(figure).borderRadius,
+          duration: .68, ease: "power3.inOut",
+        }, 0);
         if (targetImage.naturalWidth) {
           animation.to(targetImage, { opacity: 1, duration: .3, ease: "power2.out" }, .28);
         }
