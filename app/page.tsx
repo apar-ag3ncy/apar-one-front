@@ -5,7 +5,6 @@ import { Hero } from "@/components/home/hero";
 import "@/styles/testimonial-carousel.css";
 import "@/styles/client-voices.css";
 import { HomeImageBento } from "@/components/home/home-image-bento";
-import { JourneyEntry } from "@/components/journey/journey-entry";
 import { Faq } from "@/components/home/faq";
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel";
 import { CASES } from "@/lib/cases";
@@ -41,6 +40,5 @@ export default function Home() {
     }))} />
 
     <Faq />
-    <JourneyEntry />
   </main>;
 }

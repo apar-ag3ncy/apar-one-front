@@ -40,9 +40,13 @@ async function check(name, test) {
 try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit("/work");
-  await check("Our Work preserves the cinematic journey without the old gallery", async () => {
+  await check("Our Work opens directly on the footer Galaxy", async () => {
     assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "Our work");
-    await page.locator("#journey [data-journey-ready]").waitFor({ state: "attached" });
+    assert.equal(await page.locator(".home-journey, .journey-sky, [data-journey-ready]").count(), 0);
+    const galaxy = page.locator("footer #apar-galaxy");
+    assert.equal(await galaxy.count(), 1);
+    const box = await galaxy.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y < 120, "Galaxy begins just below the navigation");
     assert.equal(await page.locator("#showreel, .work-card, .work-toolbar, .filter-row").count(), 0);
     assert.equal(await page.getByRole("link", { name: /^our work$/i }).getAttribute("aria-current"), "page");
   });
@@ -100,6 +104,11 @@ try {
   }
   await check("FAQ expands and collapses with keyboard", async () => {
     await visit("/");
+    assert.equal(await page.locator(".home-journey, .journey-sky, [data-journey-ready]").count(), 0);
+    const gap = await page.evaluate(() => document.getElementById("apar-galaxy").getBoundingClientRect().top
+      - document.getElementById("contact").getBoundingClientRect().bottom);
+    assert.ok(Math.abs(gap) <= 2, "Galaxy immediately follows the FAQ");
+
     const question = page.locator(".faq-q").first();
     await question.focus(); await page.keyboard.press("Enter");
     assert.equal(await question.getAttribute("aria-expanded"), "true");

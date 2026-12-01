@@ -5,7 +5,6 @@ import { useMobileLayout } from "@/lib/motion-policy";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HoverText } from "@/components/motion/hover-text";
@@ -49,11 +48,9 @@ function CosmicCanvas({ kind }: { kind:"galaxy"|"character" }) {
   return <div ref={ref} className={`cosmic-canvas ${kind}-canvas`} data-status={mobile&&kind!=='galaxy' ? "fallback" : status} aria-hidden="true" />;
 }
 
-export function GalaxyFooterArt(){
-  const pathname = usePathname();
-  const followsJourney = pathname === "/" || pathname === "/work";
+export function GalaxyFooterArt({ showEyebrow = true }: { showEyebrow?: boolean }){
   return <div id="apar-galaxy" tabIndex={-1} className="galaxy-art" aria-label="APĀR in a galaxy of orange-red stars">
-    {!followsJourney && <div className="galaxy-eyebrow"><span>Made of ideas. Built by people.</span></div>}
+    {showEyebrow && <div className="galaxy-eyebrow"><span>Made of ideas. Built by people.</span></div>}
     <div className="galaxy-fallback" aria-hidden="true"><Image unoptimized src="/assets/apar-logo-cream.svg" alt="" width={519} height={288} loading="lazy"/></div>
     <CosmicCanvas kind="galaxy" />
     <Link className="galaxy-people-link" href="/team"><HoverText>Meet the people behind APĀR</HoverText></Link>

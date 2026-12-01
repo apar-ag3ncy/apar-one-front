@@ -12,5 +12,5 @@ export function ConditionalFooter() {
   const pathname = usePathname() ?? "";
   const isCasePage = /^\/work\/[^/]+$/.test(pathname);
   if (isCasePage) return null;
-  return <Footer />;
+  return <Footer galaxyFirst={pathname === "/" || pathname === "/work"} />;
 }

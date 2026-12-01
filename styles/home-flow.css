@@ -235,33 +235,9 @@
  .flow-project-image[data-motion-ready="true"]>.flow-project-art{opacity:1;}
 }
 
-/* Align the standalone film with the same viewport used below Q&A on home. */
-.work-experience {
-  padding-top:var(--compact-nav-height,70px); background:#0b0706; color:var(--cream);
-}
-
-/* Reserve the film's scroll distance so loading it never moves the footer. */
-.home-journey {
-  --journey-inset:var(--compact-nav-height,70px);
-  --journey-height:calc(100svh - var(--journey-inset));
-  --journey-step:160svh;
-  min-height:calc(var(--journey-height) + 6 * var(--journey-step));
-  scroll-margin-top:var(--journey-inset); position:relative; background:#0b0706;
-}
-@media (prefers-reduced-motion:reduce) {
-  .home-journey {--journey-step:clamp(124px,23svh,200px)}
-}
-.home-journey-opening {
-  position:sticky; top:var(--journey-inset); min-height:var(--journey-height); display:grid;
-  align-content:center; justify-items:center; gap:18px; padding:24px; text-align:center;
-  color:var(--cream); background:radial-gradient(ellipse at 50% 80%,#482314,#0b0706 60%);
-}
-.home-journey-opening h2 {font-size:clamp(34px,5.1vw,82px)}
-.home-journey-opening a {color:var(--cream); text-decoration:underline}
-
-/* Once the film is available its Contact panel owns these links. The original
-   footer row remains accessible during loading and if the film fails to load. */
-:is(.meeting-home,.work-experience):has([data-journey-ready]) + .cosmic-footer .footer-row {display:none}
-:is(.meeting-home,.work-experience):has([data-journey-ready]) + .cosmic-footer {padding-top:0}
-:is(.meeting-home,.work-experience):has([data-journey-ready]) + .cosmic-footer .galaxy-art {margin-top:0}
-:is(.meeting-home,.work-experience) + .cosmic-footer::before {background:linear-gradient(to bottom,#0b0706,transparent)}
+/* On Our Work the Galaxy begins immediately below the fixed navigation. */
+.work-experience {padding-top:var(--compact-nav-height,70px); background:#040407;}
+.cosmic-footer[data-galaxy-first] {padding-top:0;}
+.cosmic-footer[data-galaxy-first] .galaxy-art {margin-top:0; scroll-margin-top:var(--compact-nav-height,70px);}
+.cosmic-footer[data-galaxy-first] .footer-row {padding-block:clamp(16px,1.75vw,24px);}
+.meeting-home + .cosmic-footer[data-galaxy-first]::before {content:none;}

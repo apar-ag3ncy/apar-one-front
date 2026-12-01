@@ -64,27 +64,32 @@ const SOCIAL = [
 
 export function FooterContacts({ icons = true }: { icons?: boolean }) {
   return (
-    <div className="footer-cols">
+    <dl className="footer-cols">
       <div className="fcol">
-        <span className="fcol-h">Contact</span>
-        <a href="mailto:info@apar.agency"><HoverText>info@apar.agency</HoverText></a>
-        <a href="tel:+919769530750"><HoverText>+91 97695 30750</HoverText></a>
+        <dt className="fcol-h">Contact</dt>
+        <dd className="fcol-details">
+          <a href="mailto:info@apar.agency"><HoverText>info@apar.agency</HoverText></a>
+          <a href="tel:+919769530750"><HoverText>+91 97695 30750</HoverText></a>
+        </dd>
       </div>
       <div className="fcol">
-        <span className="fcol-h">Studio</span>
-        <span>Vile Parle East,</span>
-        <span>Mumbai, India</span>
-        <Link href="/careers">Careers</Link>
+        <dt className="fcol-h">Studio</dt>
+        <dd className="fcol-details">
+          <span>Vile Parle East, Mumbai, India</span>
+          <Link href="/careers">Careers</Link>
+        </dd>
       </div>
       <div className="fcol">
-        <span className="fcol-h">Social</span>
-        {SOCIAL.map((s) => (
-          <a key={s.label} className="fsocial" href={s.href} target="_blank" rel="noopener">
-            {icons && <span className="fsocial-ic">{s.icon}</span>}
-            <HoverText>{s.label}</HoverText>
-          </a>
-        ))}
+        <dt className="fcol-h">Social</dt>
+        <dd className="fcol-details">
+          {SOCIAL.map((s) => (
+            <a key={s.label} className="fsocial" href={s.href} target="_blank" rel="noopener">
+              {icons && <span className="fsocial-ic">{s.icon}</span>}
+              <HoverText>{s.label}</HoverText>
+            </a>
+          ))}
+        </dd>
       </div>
-    </div>
+    </dl>
   );
 }
