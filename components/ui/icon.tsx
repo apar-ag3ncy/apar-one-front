@@ -16,7 +16,9 @@ export type IconName =
   | "menu"
   | "plus"
   | "star"
-  | "grid";
+  | "grid"
+  | "play"
+  | "pause";
 
 // Decorative SVG icons inherit the existing control's size and brand colour.
 // Definitions arrive with the root layout, without fonts or extra requests.

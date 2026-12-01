@@ -1,5 +1,7 @@
 "use client";
 
+import { Mouse } from "lucide-react";
+
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMobileLayout } from "@/lib/motion-policy";
 import Link from "next/link";
@@ -98,7 +100,7 @@ export function Hero({ start }: { start: boolean }) {
           className="scroll-cue"
           onAnimationEnd={event => { if (event.target === event.currentTarget) setSettled(true); }}
         >
-          <span className="cue-mouse" aria-hidden />
+          <Mouse className="cue-mouse" strokeWidth={1.5} aria-hidden="true" focusable="false" />
           <span>Scroll to explore</span>
         </div>
       </div>

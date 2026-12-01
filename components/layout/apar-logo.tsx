@@ -1,50 +1,70 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { LogoPixelDissolve } from "./logo-pixel-dissolve";
 
-/**
- * APAR wordmark - strictly **Fit** (David Jonathan Ross). The leading glyph
- * alternates only between Hindi अ and English A using the bundled Fit fonts.
- * Other loaded scripts cannot join the sequence or repeat an A-shaped glyph.
- *
- * Script variants share a baseline-aligned slot beside "PĀR". The responsive
- * header reserves its compact box and uses the original vector until the local
- * Fit fonts are ready. Phones then share the same script cycle as desktop.
- * Both variants render white / cream / red / ink via CSS color.
- */
-
-const SCRIPTS = [
-  { key: "deva", char: "अ", cssVar: "--fit-deva", fitName: "fit-devanagari-vf" },
-  { key: "latin", char: "A", cssVar: "--fit", fitName: "fit-vf" },
+// The leading letters share one baseline-aligned grid cell beside PĀR.
+const CORE_SCRIPTS = [
+  { char: "अ", family: "fit-devanagari-vf" },
+  { char: "A", family: "fit-vf" },
+  { char: "Ա", family: "fit-vf" },
+  { char: "א", family: "fit-vf" },
 ] as const;
 
-export function AparLogo({ onDark = false, responsive = false }: { onDark?: boolean; responsive?: boolean }) {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const wordmarkRef = useRef<HTMLSpanElement>(null);
-  const [fontsReady, setFontsReady] = useState(false);
-  const [i, setI] = useState(0);
+const SCRIPTS_WITH_TAMIL = [
+  ...CORE_SCRIPTS,
+  { char: "அ", family: '"fit-tamil-variable", "apar-fit-tamil-local"' },
+] as const;
 
-  // Start only when both real Fit faces have loaded.
+type FontState = "loading" | "latin" | "deva" | "both";
+const DISSOLVE_MS = 2200;
+const HOLD_MS = 1900;
+const CYCLE_MS = DISSOLVE_MS + HOLD_MS;
+
+const LogoCycle = createContext<{
+  fontState: FontState;
+  index: number;
+  scripts: readonly { char: string; family: string }[];
+  setVisibleCount: Dispatch<SetStateAction<number>>;
+} | null>(null);
+
+export function AparLogoProvider({ children }: { children: ReactNode }) {
+  const [visibleCount, setVisibleCount] = useState(0);
+  const anyVisible = visibleCount > 0;
+  const [fontState, setFontState] = useState<FontState>("loading");
+  const fontsReady = fontState === "both";
+  const [index, setIndex] = useState(0);
+  const nextSwapAt = useRef(0);
+  const [hasTamil, setHasTamil] = useState(false);
+  const scripts = hasTamil ? SCRIPTS_WITH_TAMIL : CORE_SCRIPTS;
+
+  // Start the cycle once every glyph has its webfont.
   useEffect(() => {
     let alive = true;
     let detecting = false;
+    const load = async (family: string, text: string) => {
+      try {
+        return (await document.fonts.load(`900 64px "${family}"`, text)).length > 0;
+      } catch {
+        return false;
+      }
+    };
     const detect = async () => {
       if (!alive || detecting || !document.fonts) return;
       detecting = true;
-      // Load only the two faces used in this fixed sequence.
-      await Promise.all(
-        SCRIPTS.map((s) =>
-          document.fonts.load(`900 64px "${s.fitName}"`, s.char).catch(() => {})
-        )
-      );
+      // The optional Tamil webfont can arrive after the two bundled Fit faces.
+      const tamil = Promise.all([
+        load("fit-tamil-variable", "அ"),
+        load("apar-fit-tamil-local", "அ"),
+      ]);
+      const [deva, latin] = await Promise.all([
+        load("fit-devanagari-vf", "अPĀR"),
+        load("fit-vf", "AԱאPĀR"),
+      ]);
+      if (alive) setFontState(latin ? (deva ? "both" : "latin") : (deva ? "deva" : "loading"));
+      const tamilFaces = await tamil;
+      if (alive) setHasTamil(tamilFaces.some(Boolean));
       detecting = false;
-      if (!alive) return;
-      const loaded = new Set<string>();
-      document.fonts.forEach((ff) => {
-        if (ff.status === "loaded")
-          loaded.add(ff.family.replace(/^["']|["']$/g, "").toLowerCase());
-      });
-      setFontsReady(loaded.has("fit-vf") && loaded.has("fit-devanagari-vf"));
     };
     detect();
     document.fonts?.ready.then(detect);
@@ -57,36 +77,20 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
     };
   }, []);
 
-  // Fit the complete wordmark uniformly inside the reserved mobile box
-  // without shifting the Menu button.
-  useEffect(() => {
-    const container = containerRef.current;
-    const wordmark = wordmarkRef.current;
-    if (!responsive || !fontsReady || !container || !wordmark) return;
-    const fit = () => {
-      const width = wordmark.scrollWidth;
-      container.style.setProperty("--apar-logo-scale", String(width ? Math.min(1, 80 / width) : 1));
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(wordmark);
-    return () => observer.disconnect();
-  }, [responsive, fontsReady]);
-
-  // Cross-fade on every screen size; pause offscreen, in background tabs and
+  // Rotate on every screen size; pause offscreen, in background tabs and
   // whenever the visitor requests reduced motion (including live changes).
   useEffect(() => {
-    if (!fontsReady) return;
-    const container = containerRef.current;
-    if (!container) return;
+    if (!fontsReady || !anyVisible) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const start = Date.now();
     const tick = () => {
-      setI((x) => (x + 1) % SCRIPTS.length);
-      const delay = Date.now() - start < 2000 ? 950 : 2400;
-      timer = setTimeout(tick, delay);
+      if (document.documentElement.dataset.heroEntrance) {
+        firstTick();
+        return;
+      }
+      setIndex(current => (current + 1) % scripts.length);
+      nextSwapAt.current = Date.now() + CYCLE_MS;
+      timer = setTimeout(tick, CYCLE_MS);
     };
     // While the hero's load-in choreography runs (it flags itself on <html>),
     // hold the first swap so the lead glyph never hard-cuts mid-fade.
@@ -95,7 +99,7 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
         timer = setTimeout(firstTick, 250);
         return;
       }
-      timer = setTimeout(tick, 800);
+      timer = setTimeout(tick, Math.max(HOLD_MS, nextSwapAt.current - Date.now()));
     };
     const stop = () => {
       if (timer !== null) clearTimeout(timer);
@@ -103,39 +107,76 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
     };
     const sync = () => {
       stop();
-      if (visible && !document.hidden && !reduced.matches) firstTick();
+      if (!document.hidden && !reduced.matches) firstTick();
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      sync();
-    });
-    io.observe(container);
+    sync();
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     return () => {
-      io.disconnect();
       stop();
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };
-  }, [fontsReady]);
+  }, [fontsReady, anyVisible, scripts.length]);
 
-  const currentKey = SCRIPTS[i % SCRIPTS.length].key;
+  return <LogoCycle.Provider value={{ fontState, index, scripts, setVisibleCount }}>{children}</LogoCycle.Provider>;
+}
+
+export function AparLogo({ onDark = false, responsive = false }: { onDark?: boolean; responsive?: boolean }) {
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const wordmarkRef = useRef<HTMLSpanElement>(null);
+  const inView = useRef(false);
+  const cycle = useContext(LogoCycle);
+  if (!cycle) throw new Error("AparLogo requires AparLogoProvider");
+  const { fontState, index, scripts, setVisibleCount } = cycle;
+  const fontsReady = fontState === "both";
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const update = (next: boolean) => {
+      if (next === inView.current) return;
+      inView.current = next;
+      setVisibleCount(count => count + (next ? 1 : -1));
+    };
+    const observer = new IntersectionObserver(([entry]) => update(entry.isIntersecting));
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      update(false);
+    };
+  }, [setVisibleCount]);
+
+  // Fit the complete wordmark uniformly inside the reserved mobile box
+  // without shifting the Menu button.
+  useEffect(() => {
+    const container = containerRef.current;
+    const wordmark = wordmarkRef.current;
+    if (!responsive || !container || !wordmark) return;
+    const fit = () => {
+      const width = wordmark.scrollWidth;
+      container.style.setProperty("--apar-logo-scale", String(width ? Math.min(1, 80 / width) : 1));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(wordmark);
+    return () => observer.disconnect();
+  }, [responsive]);
+
+  const current = fontState === "latin" ? CORE_SCRIPTS[1] : fontState === "deva" ? CORE_SCRIPTS[0] : scripts[index % scripts.length];
 
   return (
-    <span ref={containerRef} className={`apar-logo${responsive ? " apar-logo-responsive" : ""}${onDark ? " on-dark" : ""}`} data-fonts-ready={fontsReady ? "true" : undefined} aria-label="APAR" role="img">
-      {/* Keep the original compact vector visible until genuine Fit is loaded. */}
-      {responsive && <span className="apar-logo-compact" aria-hidden="true" />}
+    <span ref={containerRef} className={`apar-logo${responsive ? " apar-logo-responsive" : ""}${onDark ? " on-dark" : ""}`} data-fonts-ready={fontsReady ? "true" : undefined} data-font-state={fontState} aria-label="APAR" role="img">
       <span ref={wordmarkRef} className="apar-logo-inner" aria-hidden="true">
-        <span className="apar-lead-wrap">
-          {SCRIPTS.map((s) => {
-            const visible = s.key === currentKey;
+        <span className="apar-lead-wrap" dir="ltr">
+          {scripts.map((s) => {
+            const visible = s === current;
             return (
               <span
-                key={s.key}
+                key={s.char}
                 className="apar-lead-char"
                 style={{
-                  fontFamily: `var(${s.cssVar})`,
+                  fontFamily: s.family,
                   opacity: visible ? 1 : 0,
                   visibility: visible ? "visible" : "hidden",
                 }}
@@ -144,6 +185,7 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
               </span>
             );
           })}
+          <LogoPixelDissolve char={current.char} ready={fontsReady} inView={inView} duration={DISSOLVE_MS} />
         </span>
         <span className="apar-par-text">PĀR</span>
       </span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { UiIcon } from "@/components/ui/icon";
-import { useMobileLayout } from "@/lib/motion-policy";
+import { DESKTOP_MOTION_QUERY, useMobileLayout } from "@/lib/motion-policy";
 
 import { useRef } from "react";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { PhotoSlot } from "@/components/media/photo-slot";
 import { useFeaturedHover } from "@/components/home/featured/use-featured-hover";
 import { useFeaturedScroll } from "@/components/home/featured/use-featured-scroll";
 import { HoverText } from "@/components/motion/hover-text";
+import { useCaseTransition } from "@/components/layout/transition-provider";
 
 export { ProgressiveQuote } from "./progressive-quote";
 
@@ -75,11 +76,24 @@ const SELECTED = [
 export function FeaturedProjects() {
   const mobile = useMobileLayout();
   const grid = useRef<HTMLDivElement>(null);
+  const startTransition = useCaseTransition();
   useFeaturedHover(grid);
   useFeaturedScroll(grid);
   return <section id="featured-work" className="flow-featured flow-section"><div className="wrap">
     <div className="flow-heading"><Reveal as="h2">Featured Work</Reveal></div>
-    <div ref={grid} className="flow-project-grid">{SELECTED.map(project => <Link href={`/work/${project.slug}`} className="flow-project" key={project.src}>
+    <div ref={grid} className="flow-project-grid">{SELECTED.map(project => <Link href={`/work/${project.slug}`} className="flow-project" key={project.src}
+      onClick={event => {
+        if (!matchMedia(DESKTOP_MOTION_QUERY).matches || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const figure = event.currentTarget.querySelector<HTMLElement>(".flow-project-image");
+        const photo = figure?.querySelector<HTMLImageElement>(".photo-slot-img");
+        if (!figure || !photo?.naturalWidth) return;
+        const rect = figure.getBoundingClientRect();
+        event.preventDefault();
+        startTransition({ href: `/work/${project.slug}`, label: project.title, color: "#fff", ink: "#111",
+          image: { src: photo.currentSrc || photo.src, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+            position: getComputedStyle(photo).objectPosition, radius: getComputedStyle(figure).borderRadius } });
+      }}>
       <div className="flow-project-image" data-edge-trim={project.slug === "signi" ? .008 : undefined}>
         <div className="flow-project-art">
         <PhotoSlot src={project.src}

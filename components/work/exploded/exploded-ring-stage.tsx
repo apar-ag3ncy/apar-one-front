@@ -1,5 +1,7 @@
 "use client";
 
+import { Mouse } from "lucide-react";
+
 import { useRef } from "react";
 import dynamic from "next/dynamic";
 import type { ExplodedRingProps } from "@/components/work/exploded/exploded-ring";
@@ -45,7 +47,7 @@ export function ExplodedRingStage() {
           ))}
         </div>
         <div ref={hintRef} className="xr-hint">
-          <span className="cue-mouse" aria-hidden="true" />
+          <Mouse className="cue-mouse" strokeWidth={1.5} aria-hidden="true" focusable="false" />
           <span>Scroll to open the ring</span>
         </div>
       </div>

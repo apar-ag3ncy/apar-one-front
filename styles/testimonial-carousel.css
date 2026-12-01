@@ -8,7 +8,9 @@
 .tc-heading h2 em { color:var(--red-deep); }
 .tc-navigation { display:flex;align-items:center;gap:10px;padding-bottom:6px; }
 .tc-count { margin-right:16px;font:500 22px/1 var(--sans);letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap; }
-.tc-count>span { color:var(--ink-soft); }
+.tc-count-window { display:inline-block;overflow:clip;vertical-align:bottom; }
+.tc-count-current { display:block; }
+.tc-count-total { color:var(--ink-soft); }
 .tc-pause { display:grid;place-items:center;width:44px;height:44px;flex:none;padding:10px;border:1px solid #19171430;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer; }
 .tc-pause svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
 .tc-pause:focus-visible { outline:2px solid var(--red-deep);outline-offset:4px; }
@@ -33,7 +35,6 @@
 .tc-copy blockquote { font-size:clamp(28px,2.8vw,40px);line-height:1.18;letter-spacing:.015em;margin:24px 0 32px;text-wrap:pretty; }
 .tc-copy blockquote em { color:#a33c29; }
 .tc-by { font-size:18px;letter-spacing:.02em;text-transform:none;margin:auto 0 0;padding-top:20px;border-top:1px solid #19171426;color:#625950; }
-.tc-voice-wrap { padding-top:24px; }
 @media(min-width:901px) and (hover:hover) and (pointer:fine) {
   @supports(backdrop-filter:blur(12px)) {
     .tc-copy { background:linear-gradient(135deg,#ffffffed,#fff3ede8);backdrop-filter:blur(12px); }

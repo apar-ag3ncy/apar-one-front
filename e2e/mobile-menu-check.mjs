@@ -31,7 +31,6 @@ const state = (page) =>
       logoWidth: logoBox?.width,
       logoHeight: logoBox?.height,
       logoCentered: !!logoBox && !!burgerBox && Math.abs(logoBox.top + logoBox.height / 2 - burgerBox.top - burgerBox.height / 2) < 1,
-      compactLogoVisible: getComputedStyle(logo.querySelector('.apar-logo-compact')).display === 'block',
       textLogoVisible: getComputedStyle(logo.querySelector('.apar-logo-inner')).display === 'inline-flex',
       menuOpen: menu?.classList.contains("open") ?? null,
       menuTop: mb ? Math.round(mb.top) : null,
@@ -80,7 +79,7 @@ async function scenario(page, label, { scrollTo = 0 } = {}) {
   const pass =
     before.burgerDisplay === "flex" &&
     before.logoWidth === 80 && before.logoHeight === 44 && before.logoCentered &&
-    !before.compactLogoVisible && before.textLogoVisible &&
+    before.textLogoVisible &&
     opened.burgerHittable &&
     opened.menuOpen === true &&
     opened.menuTop >= opened.headerBottom &&
@@ -106,26 +105,48 @@ async function checkLogoCycle(page, selectors) {
   await page.evaluate(selectors => {
     window.__aparLogoCycles = selectors.map(selector => {
       const logo = document.querySelector(selector);
-      const record = { selector, glyphs: [], boxes: [], fits: true };
+      const record = { selector, order: [], glyphs: [], boxes: [], fits: true, synchronized: true, sawDissolve: false };
       const sample = () => {
         const inner = logo.querySelector('.apar-logo-inner');
-        const glyph = [...logo.querySelectorAll('.apar-lead-char')].find(el => getComputedStyle(el).visibility === 'visible');
+        const letters = [...logo.querySelectorAll('.apar-lead-char')];
+        if (letters.length !== record.order.length) {
+          record.order = letters.map(el => el.textContent);
+          record.glyphs = [];
+        }
+        const glyph = letters.find(el => getComputedStyle(el).visibility === 'visible');
         if (getComputedStyle(inner).display === 'none' || !glyph) return;
-        if (!record.glyphs.includes(glyph.textContent)) record.glyphs.push(glyph.textContent);
+        const slices = logo.querySelectorAll('.apar-pixel-slice');
+        if (slices.length) {
+          record.sawDissolve ||= new Set([...slices].map(el => el.textContent)).size === 2 &&
+            [...slices].every(el => getComputedStyle(el).clipPath.startsWith('path(')) &&
+            getComputedStyle(glyph).opacity === '0';
+        }
+        record.synchronized &&= selectors.every(other => {
+          const letters = document.querySelector(other).querySelectorAll('.apar-lead-char');
+          return [...letters].find(el => getComputedStyle(el).visibility === 'visible')?.textContent === glyph.textContent;
+        });
+        if (record.glyphs.at(-1) !== glyph.textContent) record.glyphs.push(glyph.textContent);
         const box = logo.getBoundingClientRect(), wordmark = inner.getBoundingClientRect();
         record.boxes.push({ width: box.width, height: box.height });
         record.fits &&= wordmark.left >= box.left - 1 && wordmark.right <= box.right + 1;
       };
       const observer = new MutationObserver(sample);
-      observer.observe(logo, { attributes: true, subtree: true });
+      observer.observe(logo, { attributes: true, childList: true, subtree: true });
       sample();
       return { record, observer };
     });
   }, selectors);
   try {
-    await page.waitForFunction(() => window.__aparLogoCycles.every(({ record }) => record.glyphs.length >= 2), null, { timeout: 12000 });
+    await page.waitForFunction(() => window.__aparLogoCycles.every(({ record }) => record.glyphs.length > record.order.length), null, { timeout: 30000 });
     const records = await page.evaluate(() => window.__aparLogoCycles.map(({ record }) => record));
     for (const record of records) {
+      const order = record.order;
+      assert.deepEqual(order, order.includes('அ') ? ['अ', 'A', 'Ա', 'א', 'அ'] : ['अ', 'A', 'Ա', 'א']);
+      assert.ok(record.synchronized, 'the header and hero switch letters together');
+      assert.ok(record.sawDissolve, `${record.selector}: outgoing and incoming Fit text use tile masks`);
+      const start = order.indexOf(record.glyphs[0]);
+      assert.notEqual(start, -1);
+      assert.deepEqual(record.glyphs, record.glyphs.map((_, i) => order[(start + i) % order.length]));
       assert.ok(record.fits, `${record.selector}: wordmark stays inside its reserved width`);
       assert.ok(record.boxes.every(box => Math.abs(box.width - record.boxes[0].width) < 1 && Math.abs(box.height - record.boxes[0].height) < 1), `${record.selector}: no layout shift during script changes`);
     }
@@ -194,7 +215,7 @@ const run = async () => {
   assert.equal(await tabletPage.evaluate(() => document.documentElement.style.overflow), "");
   assert.equal(await tabletPage.locator(".nav-burger").getAttribute("aria-expanded"), "false");
   assert.equal(await tabletPage.locator('.nav .apar-logo-inner').evaluate(el => getComputedStyle(el).display), 'inline-flex');
-  assert.equal(await tabletPage.locator('.nav .apar-logo-compact').evaluate(el => getComputedStyle(el).display), 'none');
+  assert.equal(await tabletPage.locator('.nav .apar-logo img, .nav .apar-logo svg').count(), 0);
   await checkLogoCycle(tabletPage, ['.nav .apar-logo']);
   await desktop.close();
 

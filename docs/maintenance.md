@@ -37,6 +37,14 @@ from the homepage Featured Work grid and moving client logos; existing bento
 imagery is unchanged. Use approved client wording before replacing its campaign
 line with a testimonial attribution.
 
+## Interface icons
+
+Choose website UI icons from the [21st.dev Lucide collection](https://21st.dev/community/icons/lucide).
+Use the [21st.dev Tabler collection](https://21st.dev/community/icons/tabler) for social brand marks.
+For Lucide icons, use the installed `lucide-react` package. For shared controls, register the icon in
+`components/ui/icon-sprite.tsx` and use `UiIcon` so it inherits the control’s size and colour.
+Give icon-only buttons an accessible name and keep decorative SVGs hidden from screen readers.
+
 ## Structure and boundaries
 
 Shared spacing lives in `styles/core/foundation.css`: `--space-section` for

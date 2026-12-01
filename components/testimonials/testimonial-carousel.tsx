@@ -1,11 +1,12 @@
 "use client";
 
+import { UiIcon } from "@/components/ui/icon";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { PhotoSlot } from "@/components/media/photo-slot";
 import { VoicePlayer } from "./client-voices";
-import { VoiceFeedback } from "@/components/voice/voice-feedback";
 import { useStoryGallery } from "./use-story-gallery";
 import { useStoryPlayback } from "./use-story-playback";
+import { useStoryMotion } from "./use-story-motion";
 import type { ClientVoice } from "@/lib/client-voices";
 
 export interface TestimonialStory {
@@ -27,6 +28,7 @@ export function TestimonialCarousel({ pages, voices = [] }: { pages: Testimonial
   const deck = useRef<HTMLDivElement>(null);
   const { track, active, advance, onKeyDown, onPointerDown, onPointerMove, onPointerEnd } = useStoryGallery(pages.length);
   const { paused, playing, reduced, togglePause } = useStoryPlayback(deck, pages.length, advance);
+  useStoryMotion(deck, track, active);
   if (!pages.length) return null;
 
   return <section id="testimonials" className="section testimonial-carousel" data-screen-label="Home - Testimonials" aria-labelledby="tc-title">
@@ -35,12 +37,11 @@ export function TestimonialCarousel({ pages, voices = [] }: { pages: Testimonial
         <div className="tc-heading">
           <h2 id="tc-title">Every brand.<br /><em>A different story.</em></h2>
           <div className="tc-navigation">
-            <span className="tc-count" aria-hidden="true">{String(active + 1).padStart(2, "0")}<span> / {String(pages.length).padStart(2, "0")}</span></span>
+            <span className="tc-count" aria-hidden="true"><span className="tc-count-window"><span className="tc-count-current">{String(active + 1).padStart(2, "0")}</span></span><span className="tc-count-total"> / {String(pages.length).padStart(2, "0")}</span></span>
             {!reduced && pages.length > 1 && <button type="button" className="tc-pause"
               aria-label={paused ? "Resume automatic stories" : "Pause automatic stories"} aria-controls="tc-gallery"
               onClick={togglePause}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">{paused
-                ? <path d="m9 5 11 7-11 7Z" /> : <path d="M8 5v14M16 5v14" />}</svg>
+              <UiIcon name={paused ? "play" : "pause"} />
             </button>}
           </div>
         </div>
@@ -69,7 +70,6 @@ export function TestimonialCarousel({ pages, voices = [] }: { pages: Testimonial
         <div className="tc-progress" aria-hidden="true">{pages.map((page, index) =>
           <span key={page.slug} data-current={index === active} />)}</div>
       </div>
-      <div className="tc-voice-wrap"><VoiceFeedback /></div>
     </div>
     <span className="tc-sr-only" aria-live={playing ? "off" : "polite"} aria-atomic="true">{pages[active]?.name} — story {active + 1} of {pages.length}</span>
   </section>;

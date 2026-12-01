@@ -95,9 +95,7 @@
 @keyframes credits {to{transform:translateY(-50%)}}
 .footer {grid-area:-2 / 1; min-height:44px; font-size:16px; letter-spacing:.02em; text-transform:none}
 .screen .cue {position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:44px; height:44px; display:grid; place-items:center}
-.mouse {display:block; width:14px; height:23px; border:1px solid; border-radius:8px}
-.mouse i {display:block; width:2px; height:5px; margin:4px auto; background:var(--accent); animation:drop 1.5s ease-in-out infinite}
-@keyframes drop {55%{opacity:.25; transform:translateY(5px)}}
+.screen .cue {--cue-size:26px; --cue-wheel:var(--accent)}
 .dialog {position:fixed; inset:0; margin:auto; border:1px solid #ffae6755; border-radius:12px; width:min(88vw,410px); padding:26px; text-align:center; color:var(--cream); background:var(--ink); font-family:var(--ui-font)}
 .dialog::backdrop {background:#080e19bc}
 .dialog h2 {font-size:26px; margin:0 0 14px}

@@ -42,9 +42,9 @@ test("each published voice plays inside its assigned brand's testimonial", () =>
   assert.doesNotMatch(html, /In their own|class="cv-grid"/);
 });
 
-test("private recording starts only after interaction, without eager audio downloads", () => {
+test("the homepage carousel omits the private recording button", () => {
   const html = renderToStaticMarkup(createElement(TestimonialCarousel, { pages }));
-  assert.match(html, /Leave APĀR a private voice note/);
+  assert.doesNotMatch(html, /Leave APĀR a private voice note/);
   assert.doesNotMatch(html, /Start recording|Private voice feedback/);
   assert.doesNotMatch(html, /<audio|autoplay|<canvas/);
 });

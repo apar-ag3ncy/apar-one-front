@@ -5,12 +5,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { CASE_PAGE_THEME } from "@/lib/cases/presentation";
+import { ProjectImageTransition, type ProjectImage } from "./project-image-transition";
 
 export interface TransitionTarget {
   href: string;
   color: string;
   ink: string;
   label: string;
+  image?: ProjectImage;
 }
 
 const TransitionContext = createContext<(t: TransitionTarget) => void>(() => {});
@@ -42,6 +44,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     // only after the screen has been covered.
     router.prefetch(t.href);
     busy.current = true;
+    if (t.image) document.documentElement.dataset.projectTransition = t.href.split("/").pop();
     // Every entry point (cards, next-case links and overscroll) lands on the
     // same white story palette, without changing the cover/reveal choreography.
     setTarget(/^\/work\/[^/?#]+(?:[?#].*)?$/.test(t.href)
@@ -54,6 +57,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(revealTimer.current);
     router.push(target.href);
     setPhase("idle"); setTarget(null); busy.current = false;
+    delete document.documentElement.dataset.projectTransition;
   }, [reduced, target, phase, router]);
 
   // Lift the wipe once the NEW page is actually on screen (pathname changed),
@@ -69,7 +73,16 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     }
   }, [pathname, phase, target]);
 
-  useEffect(() => () => window.clearTimeout(revealTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(revealTimer.current);
+    delete document.documentElement.dataset.projectTransition;
+  }, []);
+
+  const completeImage = () => {
+    window.clearTimeout(revealTimer.current);
+    delete document.documentElement.dataset.projectTransition;
+    setPhase("idle"); setTarget(null); busy.current = false;
+  };
 
   const onComplete = () => {
     if (phase === "cover" && target) {
@@ -88,7 +101,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={start}>
       {children}
-      {phase !== "idle" && target && (
+      {phase !== "idle" && target && (target.image ? (
+        <ProjectImageTransition image={target.image} reveal={phase === "reveal"}
+          onCovered={onComplete} onComplete={completeImage} />
+      ) : (
         <motion.div
           className="page-wipe"
           aria-hidden="true"
@@ -102,7 +118,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
             {target.label}
           </span>
         </motion.div>
-      )}
+      ))}
     </TransitionContext.Provider>
   );
 }

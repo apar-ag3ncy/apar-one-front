@@ -1,7 +1,7 @@
 "use client";
 
 import { UiIcon } from "@/components/ui/icon";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { CountUp } from "@/components/motion/count-up";
@@ -27,7 +27,7 @@ export function CaseStudy({ data, assets }: { data: CaseData; assets: CaseAssets
 
   // Paint the whole page (incl. body / overscroll) in the internal-page colour,
   // then restore the cream default on unmount.
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Start each case at the top so a scroll-to-next from the previous page
     // can't land already-at-bottom and chain straight through.
     window.scrollTo(0, 0);

@@ -4,7 +4,6 @@ import "@/styles/home-sections.css";
 import { Hero } from "@/components/home/hero";
 import "@/styles/testimonial-carousel.css";
 import "@/styles/client-voices.css";
-import "@/styles/voice-feedback.css";
 import { HomeImageBento } from "@/components/home/home-image-bento";
 import { JourneyEntry } from "@/components/journey/journey-entry";
 import { Faq } from "@/components/home/faq";

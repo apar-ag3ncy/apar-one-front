@@ -18,6 +18,8 @@
 .service-deliverables{list-style:none;margin:8px 0 0;padding:0;font-size:17px;line-height:1.65;color:var(--ink-soft);}
 .service-deliverables li{padding:9px 0;border-bottom:1px solid var(--line);}
 .service-deliverables li:last-child{border:0;}
+.service-pillars[data-sequenced] .service-deliverables li:not(:last-child){--rule-scale:1;position:relative;border-bottom-color:transparent;}
+.service-pillars[data-sequenced] .service-deliverables li:not(:last-child)::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--line);transform:scaleX(var(--rule-scale,1));transform-origin:left;}
 .service-team-link{margin-top:28px;}
 .clients-page .roster-row:focus-visible{background:var(--paper);}
 .clients-page .roster-row:focus-visible .rr-name{color:var(--red);}

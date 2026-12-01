@@ -1,6 +1,7 @@
 "use client";
 
 import "@/styles/core/voice-concierge.css";
+import { ChevronDown, ChevronUp, Heart, Info, MessageSquareText, Send, SlidersVertical } from "lucide-react";
 import { UiIcon } from "@/components/ui/icon";
 import { useMobileLayout } from "@/lib/motion-policy";
 import { useEffect, useRef, useState } from "react";
@@ -294,21 +295,15 @@ export default function ReelCoverShowcase() {
 
                       <div className="rc-ig-actions">
                         <div className="rc-ig-icon">
-                          <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                          </svg>
+                          <Heart aria-hidden="true" focusable="false" fill="currentColor" />
                           <span>4.8K</span>
                         </div>
                         <div className="rc-ig-icon">
-                          <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" />
-                          </svg>
+                          <MessageSquareText aria-hidden="true" focusable="false" />
                           <span>182</span>
                         </div>
                         <div className="rc-ig-icon">
-                          <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                          </svg>
+                          <Send aria-hidden="true" focusable="false" />
                         </div>
                       </div>
                     </div>
@@ -350,9 +345,7 @@ export default function ReelCoverShowcase() {
               {/* Glass Control Card */}
               <div className="rc-glass-card">
                 <h2 className="rc-controls-title">
-                  <svg className="w-5 h-5 text-[#D4AF37]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                  </svg>
+                  <SlidersVertical className="w-5 h-5 text-[#D4AF37]" aria-hidden="true" focusable="false" />
                   Mockup Parameters
                 </h2>
 
@@ -489,20 +482,14 @@ export default function ReelCoverShowcase() {
                   onClick={() => setPromptOpen(!promptOpen)}
                 >
                   <span className="flex items-center gap-2">
-                    <svg className="w-5 h-5 text-[#D4AF37]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <Info className="w-5 h-5 text-[#D4AF37]" aria-hidden="true" focusable="false" />
                     Design Specifications
                   </span>
                   <span>
                     {promptOpen ? (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7" />
-                      </svg>
+                      <ChevronUp className="w-4 h-4" aria-hidden="true" focusable="false" />
                     ) : (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-                      </svg>
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" focusable="false" />
                     )}
                   </span>
                 </button>

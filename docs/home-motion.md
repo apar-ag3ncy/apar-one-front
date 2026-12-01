@@ -5,8 +5,7 @@ The homepage keeps its existing content order, artwork, typography and two-colum
 ## Editorial direction
 
 The opening uses the red pixel arc on a near-black field behind the rotating
-Fit wordmark. Its leading glyph alternates strictly between Hindi अ and English A;
-no other scripts join the sequence. The studio quote sits on the plain page surface. Later sections alternate
+Fit wordmark. Its leading glyph cycles through Devanagari अ, Latin A, Armenian Ա and Hebrew א. The studio quote sits on the plain page surface. Later sections alternate
 between warm paper and ink.
 
 Testimonial photos overlap peach-tinted quote panels. The Chheda Jewellers and A Paramount panels include their assigned voice notes. The extra brand-name selector and previous/next buttons are removed. Native

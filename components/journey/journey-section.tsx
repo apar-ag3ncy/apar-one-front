@@ -1,5 +1,6 @@
 "use client";
 
+import { Mouse } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import { clients, copy } from '@/components/journey/copy';
@@ -72,8 +73,8 @@ export function JourneySection() {
         <p className={css.sr} role="status">{format(stage)} · {source.names[stage]}</p>
         <div className={css.footer}>
           {atEnd
-            ? <a className={css.cue} href="#apar-galaxy" aria-label={source.galaxy}><span className={css.mouse}><i/></span></a>
-            : <button className={css.cue} onClick={()=>step(1)} aria-label={source.next}><span className={css.mouse}><i/></span></button>}
+            ? <a className={css.cue} href="#apar-galaxy" aria-label={source.galaxy}><Mouse className="cue-mouse" strokeWidth={1.5} aria-hidden="true" focusable="false"/></a>
+            : <button className={css.cue} onClick={()=>step(1)} aria-label={source.next}><Mouse className="cue-mouse" strokeWidth={1.5} aria-hidden="true" focusable="false"/></button>}
         </div>
         <dialog data-lenis-prevent ref={dialog} className={css.dialog} aria-labelledby="flight-contact" onClick={e=>{if(e.target===dialog.current) dialog.current.close();}}>
           <section><h2 id="flight-contact">{source.send}</h2><FooterContacts icons={false}/>

@@ -9,7 +9,7 @@ import { Footer } from "@/components/layout/footer";
  * transition. Every other route keeps the footer.
  */
 export function ConditionalFooter() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const isCasePage = /^\/work\/[^/]+$/.test(pathname);
   if (isCasePage) return null;
   return <Footer />;

@@ -19,17 +19,20 @@ export function useCaseMotion(root: RefObject<HTMLElement | null>, profile: Case
         const hero = el.querySelector<HTMLElement>(".case-hero")!;
         const figure = el.querySelector<HTMLElement>(".case-hero-fig")!;
         const art = el.querySelector<HTMLElement>(".case-hero-media")!;
-        if (profile.gallery) {
-          const architectural = profile.form === "architecture";
-          gsap.fromTo(art,
-            { x: architectural ? 0 : 28 * profile.direction, y: architectural ? 38 : 24,
-              rotation: profile.gallery.tilt, scale: profile.gallery.restingScale,
-              clipPath: architectural ? "inset(12% 0% 0% 0%)" : "inset(5% 0% 5% 0%)", opacity: 0 },
-            { x: 0, y: 0, rotation: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)", opacity: 1,
-              duration: 1.5, delay: .12, ease: profile.opening });
-        } else {
-          gsap.from(art, { x: profile.direction * 64, y: 30, rotation: profile.direction * 1.4,
-            scale: .96, opacity: 0, duration: 1.35, delay: .15, ease: "power3.out" });
+        const sharedArrival = document.documentElement.dataset.projectTransition === el.dataset.case;
+        if (!sharedArrival) {
+          if (profile.gallery) {
+            const architectural = profile.form === "architecture";
+            gsap.fromTo(art,
+              { x: architectural ? 0 : 28 * profile.direction, y: architectural ? 38 : 24,
+                rotation: profile.gallery.tilt, scale: profile.gallery.restingScale,
+                clipPath: architectural ? "inset(12% 0% 0% 0%)" : "inset(5% 0% 5% 0%)", opacity: 0 },
+              { x: 0, y: 0, rotation: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)", opacity: 1,
+                duration: 1.5, delay: .12, ease: profile.opening });
+          } else {
+            gsap.from(art, { x: profile.direction * 64, y: 30, rotation: profile.direction * 1.4,
+              scale: .96, opacity: 0, duration: 1.35, delay: .15, ease: "power3.out" });
+          }
         }
         gsap.to(figure, { y: -45, opacity: .4, ease: "none", scrollTrigger: {
           trigger: hero, start: "top top", end: "bottom top", scrub: .85,

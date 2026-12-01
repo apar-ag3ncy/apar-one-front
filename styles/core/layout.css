@@ -11,10 +11,7 @@
    on tablet/desktop. The solid reads the same and composites for free. */
 .nav.scrolled{background:rgba(255,255,255,.96);box-shadow:0 1px 0 var(--line);height:70px;}
 .nav .brand{display:flex;align-items:center;gap:13px;}
-/* APAR wordmark - the heavy, blocky Fit (DJR) of the OG company logo. The leading
-   "A" swaps between the three scripts Fit ships in (Latin / Devanagari / Kannada).
-   It is STILL: the glyph just changes in place - no pop-in, no scale, no width
-   breathing - matching the static original. */
+/* Keep the rotating lead letter aligned to the fixed PĀR suffix. */
 .apar-logo{display:inline-flex;align-items:baseline;
   letter-spacing:normal;word-spacing:normal;
   font-size:40px;line-height:0.85;color:var(--red);
@@ -29,14 +26,14 @@
   display: inline-flex;
   align-items: baseline;
 }
-/* All script variants stack in ONE grid cell so they cross-fade in place, every
+/* All script variants stack in ONE grid cell so they dissolve in place, every
    one right-aligned ("stuck") to PĀR and - critically - sharing PĀR's baseline.
    (The old absolute `bottom:0` aligned each glyph's descender box, not its
    baseline, so the leading letter floated up by the font's descent.) */
-.apar-logo-compact{display:none;width:100%;height:100%;flex:none;background:currentColor;
-  -webkit-mask:url('/assets/apar-logo-red.svg') center/contain no-repeat;
-  mask:url('/assets/apar-logo-red.svg') center/contain no-repeat;mask-mode:alpha;}
+.apar-logo[data-font-state="loading"] .apar-logo-inner { opacity: 0; }
+.apar-logo[data-font-state="deva"] .apar-par-text { font-family: 'fit-devanagari-vf'; }
 .apar-lead-wrap {
+  position: relative;
   display: inline-grid;
   vertical-align: baseline;
   justify-items: end;
@@ -44,7 +41,6 @@
 }
 .apar-lead-char {
   grid-area: 1 / 1;
-  transition: opacity .5s var(--ease);
   font-weight: 900;
   /* The Fit cuts are single-weight (no wght axis); never let the browser
      fake bold to reach 900 - faux-bold floods the narrow counters into a
@@ -61,7 +57,24 @@
   font-synthesis: none;
   font-variation-settings: 'wght' 1000, 'wdth' 360, 'HGHT' 100, 'slnt' 0;
 }
-@media (prefers-reduced-motion: reduce){.apar-lead-char{transition:none;}}
+.apar-pixel-dissolve {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(-1em 0 -1em -1em);
+}
+.apar-pixel-slice {
+  position: absolute;
+  white-space: pre;
+  font-weight: 900;
+  font-synthesis: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .apar-lead-wrap[data-dissolving] > .apar-lead-char { opacity: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apar-pixel-dissolve { display: none; }
+}
 /* Nav logo: use the same wide, blocky Fit cut (wdth 482) as the landing-page
    wordmark, so it doesn't read thin/skinny next to the hero. */
 .nav .apar-lead-char,

@@ -1,5 +1,6 @@
 "use client";
 
+import { UiIcon } from "@/components/ui/icon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { voiceTime, voiceWaveform, type ClientVoice } from "@/lib/client-voices";
@@ -65,9 +66,7 @@ export function VoicePlayer({ note, current }: { note: ClientVoice; current: boo
         whileTap={reduced ? undefined : { scale: 0.94 }}
         transition={{ type: "spring", stiffness: 420, damping: 28, mass: 0.5 }}
         aria-label={`${active ? "Pause" : phase === "error" ? "Retry" : "Play"} ${note.name}'s voice note`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">{active
-          ? <path d="M7 5h3v14H7zm7 0h3v14h-3z" />
-          : <path d="M8 4.5v15l12-7.5z" />}</svg>
+        <UiIcon name={active ? "pause" : "play"} />
       </motion.button>
       <div className="cv-track">
         <div className="cv-wave" aria-hidden="true"><svg viewBox="0 0 600 64" preserveAspectRatio="none"><path d={wave} /></svg>

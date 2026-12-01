@@ -3,6 +3,7 @@ import "@/styles/inner-mobile.css";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { HoverText } from "@/components/motion/hover-text";
+import { ServicePillarsMotion } from "@/components/motion/service-pillars-motion";
 import { InternalPageHeader } from "@/components/layout/internal-page-header";
 
 export const metadata: Metadata = {
@@ -51,11 +52,10 @@ export default function WhatWeDoPage() {
             <span>How we help</span>
             <i className="ln" />
           </h2>
-          <div className="service-pillars">
-            {PILLARS.map((p, i) => (
-              <Reveal
+          <ServicePillarsMotion>
+            {PILLARS.map((p) => (
+              <div
                 key={p.num}
-                i={i}
                 className="service-pillar"
               >
                 <span className="service-number">
@@ -72,9 +72,9 @@ export default function WhatWeDoPage() {
                 <ul className="service-deliverables" aria-label={`${p.name} includes`}>
                   {p.deliverables.map(item => <li key={item}>{item}</li>)}
                 </ul>
-              </Reveal>
+              </div>
             ))}
-          </div>
+          </ServicePillarsMotion>
         </div>
       </section>
 

@@ -25,7 +25,7 @@
 .xr-cap-2{left:var(--gut);top:20svh;}              /* stone - upper left */
 .xr-hint{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:center;gap:14px;
   font-size:17px;letter-spacing:.02em;text-transform:none;color:rgba(244,237,226,.5);pointer-events:none;}
-.xr-hint .cue-mouse{border-color:rgba(244,237,226,.4);}
+.xr-hint .cue-mouse{color:rgba(244,237,226,.7);}
 .xr-fallback{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:0 var(--gut);text-align:center;color:rgba(244,237,226,.72);}
 .xr-fallback-eyebrow{font-size:16px;letter-spacing:.02em;text-transform:none;font-weight:500;color:#ECC4BE;}
 .xr-fallback p{max-width:44ch;margin:0 auto;font-size:20px;line-height:1.6;}

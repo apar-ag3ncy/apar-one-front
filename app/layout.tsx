@@ -11,6 +11,7 @@ import "@/styles/typography.css";
 import "@/styles/glass.css";
 import "@/styles/mobile-navigation.css";
 import "@/styles/internal-pages.css";
+import { AparLogoProvider } from "@/components/layout/apar-logo";
 import { Nav } from "@/components/layout/nav";
 import { ConditionalFooter } from "@/components/layout/conditional-footer";
 import { ScrollProgressBar } from "@/components/motion/scroll-progress-bar";
@@ -65,12 +66,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Site-wide pixel cursor trail (the hero pixel-dome language everywhere). */}
           <PixelTrail />
           <ScrollProgressBar />
-          <Nav />
-          <TalkToUs />
-          <TransitionProvider>
-            {children}
-            <ConditionalFooter />
-          </TransitionProvider>
+          <AparLogoProvider>
+            <Nav />
+            <TalkToUs />
+            <TransitionProvider>
+              {children}
+              <ConditionalFooter />
+            </TransitionProvider>
+          </AparLogoProvider>
         </MotionProvider>
       </body>
     </html>

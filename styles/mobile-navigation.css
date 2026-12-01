@@ -7,26 +7,21 @@
   .nav-in { padding-top:env(safe-area-inset-top); gap:16px; }
   .nav .brand { flex:none; min-height:44px; }
   .nav .brand-tag,.nav-links,.nav .nav-cta { display:none; }
-  /* Keep one stable box on scroll and during every script swap. The vector is
-     only a font-loading fallback; the live wordmark also cycles on phones. */
+  /* Keep the live wordmark inside the same box while fonts load and letters cycle. */
   .nav .apar-logo-responsive,.nav.scrolled .apar-logo-responsive { position:relative; width:80px; height:44px; flex:none; align-items:center; line-height:.85; font-size:56px; }
-  .nav .apar-logo-responsive .apar-logo-inner { display:none; }
-  .nav .apar-logo-responsive .apar-logo-compact { display:block; }
-  .nav .apar-logo-responsive[data-fonts-ready] .apar-logo-inner {
+  .nav .apar-logo-responsive .apar-logo-inner {
     display:inline-flex; position:absolute; left:0; top:50%; width:max-content; white-space:nowrap;
-    transform:translateY(-50%) scale(var(--apar-logo-scale,1)); transform-origin:left center;
+    transform:translateY(-50%) scale(var(--apar-logo-scale,.6)); transform-origin:left center;
   }
-  .nav .apar-logo-responsive[data-fonts-ready] .apar-logo-compact { display:none; }
   .nav .nav-burger {
-    display:flex; align-items:center; justify-content:space-between; flex:none;
-    width:120px; height:44px; margin:0; padding:0 18px;
-    border:1px solid #1a171424; border-radius:999px;
-    background:var(--cream); color:var(--ink); box-shadow:none;
-    font:500 22px/1 var(--sans); letter-spacing:.02em;
+    display:flex; align-items:center; justify-content:center; flex:none;
+    width:44px; height:44px; margin:0; padding:0;
+    appearance:none; border:0; background:transparent; color:var(--ink);
     cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   }
+  .nav.on-dark .nav-burger { color:var(--cream); }
   .nav-burger .ui-icon { width:20px; height:20px; }
-  .nav-burger:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
+  .nav-burger:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   .mobile-menu-backdrop {
     display:block; position:fixed; inset:0; z-index:114; background:#1a17141a;
     opacity:0; visibility:hidden; pointer-events:none;

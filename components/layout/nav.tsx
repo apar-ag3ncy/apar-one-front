@@ -144,7 +144,6 @@ export function Nav() {
             type="button"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="nav-menu-label">Menu</span>
             <UiIcon name={open ? "close" : "menu"} />
           </button>
         </div>
