@@ -147,6 +147,9 @@
 .fcol a{display:inline-flex;align-items:center;min-height:var(--target-size);color:inherit;white-space:nowrap;transition:color .3s;}
 .footer-row a:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
 .fcol a:is(:hover,:focus-visible){color:var(--red);}
+.fcol .studio-map{gap:8px;max-width:100%;padding-block:8px;white-space:normal;}
+.studio-map > span > span{display:block;text-wrap:balance;}
+.studio-map svg{flex:none;color:var(--red);}
 /* Social links: brand-coloured glyph + label, glyph lifts on hover. */
 .fsocial{display:inline-flex;align-items:center;gap:6px;}
 .fsocial-ic{display:inline-flex;width:17px;height:17px;flex:none;transition:transform .3s var(--ease);}

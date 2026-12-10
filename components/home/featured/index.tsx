@@ -12,7 +12,6 @@ import { useFeaturedScroll } from "@/components/home/featured/use-featured-scrol
 import { HoverText } from "@/components/motion/hover-text";
 import { useCaseTransition } from "@/components/layout/transition-provider";
 
-export { ProgressiveQuote } from "./progressive-quote";
 
 const SELECTED = [
   {
@@ -73,14 +72,15 @@ const SELECTED = [
     "ratio": "1600/1041"
   }
 ];
-export function FeaturedProjects() {
+export function FeaturedProjects({ heading = "h2" }: { heading?: "h1" | "h2" }) {
+  const ProjectHeading = heading === "h1" ? "h2" : "h3";
   const mobile = useMobileLayout();
   const grid = useRef<HTMLDivElement>(null);
   const startTransition = useCaseTransition();
   useFeaturedHover(grid);
   useFeaturedScroll(grid);
   return <section id="featured-work" className="flow-featured flow-section"><div className="wrap">
-    <div className="flow-heading"><Reveal as="h2">Featured Work</Reveal></div>
+    <div className="flow-heading"><Reveal as={heading}>Featured Work</Reveal></div>
     <div ref={grid} className="flow-project-grid">{SELECTED.map(project => <Link href={`/work/${project.slug}`} className="flow-project" key={project.src}
       onClick={event => {
         if (!matchMedia(DESKTOP_MOTION_QUERY).matches || event.button !== 0 ||
@@ -106,9 +106,9 @@ export function FeaturedProjects() {
           <img src="/logos/girvaan.png" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
         </span>}</div></div>
       <div className="flow-project-caption"><span>{project.type}</span>
-        <h3 aria-label={project.title}><i className="flow-project-arrow" aria-hidden="true"><UiIcon name="arrow-right" /></i>
+        <ProjectHeading aria-label={project.title}><i className="flow-project-arrow" aria-hidden="true"><UiIcon name="arrow-right" /></i>
           <span aria-hidden="true">{mobile ? project.title : project.title.split(" ").map((word, wi) => <span key={wi} className="flow-title-word">{[...word].map((letter, li) => <span className="flow-letter-window" key={li}><span className="flow-letter-stack"><span>{letter}</span><span>{letter}</span></span></span>)}{wi < project.title.split(" ").length - 1 ? " " : ""}</span>)}</span>
-        </h3>
+        </ProjectHeading>
       </div>
     </Link>)}</div>
     <div className="flow-project-end"><Link className="btn ink" href="/clients"><HoverText>See all projects</HoverText></Link></div>

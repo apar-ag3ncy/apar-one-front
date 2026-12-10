@@ -40,38 +40,22 @@ async function check(name, test) {
 try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit("/work");
-  await check("Our Work opens directly on the footer Galaxy", async () => {
-    assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "Our work");
-    assert.equal(await page.locator(".home-journey, .journey-sky, [data-journey-ready]").count(), 0);
-    const galaxy = page.locator("footer #apar-galaxy");
-    assert.equal(await galaxy.count(), 1);
-    const box = await galaxy.boundingBox();
-    assert.ok(box && box.y >= 0 && box.y < 120, "Galaxy begins just below the navigation");
-    assert.equal(await page.locator("#showreel, .work-card, .work-toolbar, .filter-row").count(), 0);
-    assert.equal(await page.getByRole("link", { name: /^our work$/i }).getAttribute("aria-current"), "page");
+  await check("Our Work opens on the featured case studies", async () => {
+    assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), "Featured Work");
+    assert.equal(await page.locator("#featured-work .flow-project").count(), 8);
+    assert.equal(await page.locator("#apar-galaxy").count(), 0);
   });
-  await visit("/manifesto");
-  await check("Manifesto contains the relocated reel without the removed image grid", async () => {
-    assert.equal(await page.locator(".work-card, .work-toolbar, .filter-row").count(), 0);
-    assert.equal(await page.locator("#showreel .pin").count(), 1);
-    await page.locator("#work-rail").scrollIntoViewIfNeeded();
-    await page.locator("#showreel video").first().waitFor({ state: "attached" });
-    assert.ok(await page.locator("#showreel video").count() > 0);
-    assert.equal(await page.locator(".pin-card").last().evaluate(el => getComputedStyle(el).opacity), "1");
-    assert.equal(await page.getByRole("link", { name: /^manifesto$/i }).getAttribute("aria-current"), "page");
-  });
-  await check("The reel retains previous and next navigation", async () => {
-    const rail = page.locator("#work-rail");
-    await page.getByRole("button", { name: "Next project", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('#work-rail').scrollLeft > 0 && !document.querySelector('button[aria-label="Previous project"]').disabled);
-    assert.equal(await page.getByRole("button", { name: "Previous project", exact: true }).isEnabled(), true);
-    await page.getByRole("button", { name: "Previous project", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('#work-rail').scrollLeft < 2);
-    assert.equal(await rail.getAttribute("aria-label"), "Project carousel — swipe horizontally");
+  await page.locator('.nav-links a[href="/studio"]').click();
+  await page.waitForURL("**/studio");
+  await check("Studio connects visitors to the team and studio", async () => {
+    assert.equal(await page.locator('main a[href="/team"]').count(), 1);
+    assert.equal(await page.locator('main a[href="/careers"]').count(), 1);
+    assert.equal(await page.locator('main a[href*="google.com/maps"]').count(), 1);
+    assert.equal(await page.locator('a[href="/manifesto"]').count(), 0);
   });
   for (const size of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);
-    for (const route of ["/", "/work", "/manifesto", "/clients", "/what-we-do", "/start", "/team", "/work/chheda", "/work/a-paramount"]) {
+    for (const route of ["/", "/work", "/studio", "/clients", "/what-we-do", "/start", "/team", "/work/chheda", "/work/a-paramount"]) {
       await visit(route);
       await revealAssets();
       await check(`${size.width}px ${route}: no overflow or broken images`, async () => {
@@ -79,7 +63,15 @@ try {
           broken: [...document.images].filter(image => image.complete && !image.naturalWidth).map(image => image.src) }));
         assert(state.overflow <= 1, JSON.stringify(state));
         assert.deepEqual(state.broken, []);
+        assert.equal(await page.locator("footer.cosmic-footer").count(), route === "/" ? 1 : 0);
+        assert.equal(await page.locator("#apar-galaxy").count(), route === "/" ? 1 : 0);
         if (route === "/") {
+          const studio = page.locator("footer").getByRole("link", { name: /open in Google Maps/i });
+          const map = new URL(await studio.getAttribute("href"));
+          assert.equal(map.origin + map.pathname, "https://www.google.com/maps/search/");
+          assert.equal(map.searchParams.get("api"), "1");
+          assert.equal(map.searchParams.get("query"), (await studio.textContent()).trim());
+          assert.equal(await studio.getAttribute("target"), "_blank");
           assert.equal(await page.locator(".flow-project").count(), 8);
           assert.equal(await page.locator('img[src*="achal-one-glass"]').count(), 0);
           if (size.width > 900) {

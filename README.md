@@ -53,7 +53,7 @@ Only `public/` is served. Keep original high-resolution uploads outside that dir
 
 - `npm run check`: strict lint, TypeScript, case/media/import-boundary tests and galaxy motion regression checks; no browser or provider credentials required.
 - `npm run check:production`: production build plus gzip asset budgets for major routes, including shared layout code. Results go to ignored `reports/`.
-- `npm run test:mobile`, `test:cases`, `test:polish`, `test:pixeltrail`, `test:motion`, `test:manifesto`, `test:testimonials`: existing browser checks against an allowed local preview. These require browser access and are not part of the offline check.
+- `npm run test:mobile`, `test:cases`, `test:polish`, `test:pixeltrail`, `test:motion`, `test:testimonials`: existing browser checks against an allowed local preview. These require browser access and are not part of the offline check.
 
 The GitHub workflow runs offline checks and a production build on pushes to `main` and pull requests. Asset budgets detect regressions; they are not Lighthouse scores or proof of smoothness on a real phone.
 

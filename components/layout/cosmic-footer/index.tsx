@@ -48,9 +48,8 @@ function CosmicCanvas({ kind }: { kind:"galaxy"|"character" }) {
   return <div ref={ref} className={`cosmic-canvas ${kind}-canvas`} data-status={mobile&&kind!=='galaxy' ? "fallback" : status} aria-hidden="true" />;
 }
 
-export function GalaxyFooterArt({ showEyebrow = true }: { showEyebrow?: boolean }){
+export function GalaxyArt() {
   return <div id="apar-galaxy" tabIndex={-1} className="galaxy-art" aria-label="APĀR in a galaxy of orange-red stars">
-    {showEyebrow && <div className="galaxy-eyebrow"><span>Made of ideas. Built by people.</span></div>}
     <div className="galaxy-fallback" aria-hidden="true"><Image unoptimized src="/assets/apar-logo-cream.svg" alt="" width={519} height={288} loading="lazy"/></div>
     <CosmicCanvas kind="galaxy" />
     <Link className="galaxy-people-link" href="/team"><HoverText>Meet the people behind APĀR</HoverText></Link>

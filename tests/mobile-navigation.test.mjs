@@ -95,7 +95,7 @@ function mountNav() {
 
 test('navigation preserves route, scroll and open-menu styling together', () => {
   const nav = mountNav();
-  assert.equal(nav.find('nav').props.className, 'nav on-dark scrolled');
+  assert.equal(nav.find('nav').props.className, 'nav scrolled');
   assert.equal(nav.find('mobile-menu').props.className, 'mobile-menu');
   assert.equal(nav.find('mobile-menu-backdrop').props.className, 'mobile-menu-backdrop');
 
@@ -114,7 +114,7 @@ test('navigation preserves route, scroll and open-menu styling together', () => 
   assert.equal(nav.find('nav').props.className, 'nav on-case scrolled menu-open');
   nav.scroll(0);
   assert.equal(nav.find('nav').props.className, 'nav on-case menu-open');
-  nav.navigate('/manifesto');
+  nav.navigate('/studio');
   assert.equal(nav.find('nav').props.className, 'nav');
   nav.unmount();
 });
@@ -129,7 +129,7 @@ test('compact menu retains every destination and restores focus when dismissed',
   assert.equal(nav.document.documentElement.style.overflow, 'hidden');
   assert.equal(nav.lenis.stopped, true);
   const controls = nav.find('mobile-menu').props.ref.current.querySelectorAll();
-  assert.deepEqual(controls.map(control => control.key), ['/', '/work', '/#contact', '/what-we-do', '/clients', '/manifesto', '/#studio', '/start', 'mm-close']);
+  assert.deepEqual(controls.map(control => control.key), ['/', '/work', '/#contact', '/what-we-do', '/clients', '/studio', '/start', 'mm-close']);
   nav.event('pointerdown', { target: controls[0] });
   assert.equal(nav.find('nav-burger').props['aria-expanded'], true, 'inside taps do not dismiss prematurely');
   nav.event('pointerdown', { target: {} });

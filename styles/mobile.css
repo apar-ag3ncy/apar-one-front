@@ -29,7 +29,7 @@
   [data-fill], [data-fill] .fw { color:var(--ink); transition:none; }
   [data-fill] .fw.accent { color:var(--red); }
   .flow-project-arrow { display:none; }
-  .flow-project-caption h3>span { transform:none!important; }
+  .flow-project-caption :is(h2,h3)>span { transform:none!important; }
   .vmarquee { padding-block:24px; }
   .vmarquee .vtrack { overflow:visible; }
   .vmarquee .vtrack>div { display:flex; animation:none!important; flex-wrap:wrap; justify-content:flex-start; }
@@ -78,7 +78,7 @@
   .meeting-home { --studio-join:clamp(72px,11svh,104px); }
   .flow-featured>.wrap,.home-image-bento .wrap { width:calc(100% - var(--gut) * 2); }
   .flow-featured .flow-heading { margin-bottom:40px; }
-  .flow-featured .flow-heading h2 { font-size:clamp(38px,8.5vw,60px); }
+  .flow-featured .flow-heading :is(h1,h2) { font-size:clamp(38px,8.5vw,60px); }
   /* Let the next image follow the caption. Viewport-height cards inserted
      empty space above and below short landscape projects on tall phones. */
   .flow-featured .flow-project-grid { grid-template-columns:minmax(0,1fr); gap:var(--project-gap); }
@@ -87,7 +87,7 @@
   }
   .flow-featured .flow-project-image { width:100%; flex:none; }
   .flow-project-caption { padding-top:var(--project-caption-gap); gap:var(--project-title-gap); }
-  .flow-project-caption h3 { font-size:clamp(24px,6vw,38px); overflow-wrap:anywhere; }
+  .flow-project-caption :is(h2,h3) { font-size:clamp(24px,6vw,38px); overflow-wrap:anywhere; }
   .flow-project-caption>span { font-size:16px; letter-spacing:.02em; }
   .flow-project-image { border-radius:16px!important; }
   .home-bento-tile img,.home-bento-name { transition:none; }
@@ -155,8 +155,8 @@
   .case-reel-toolbar { height:auto; min-height:72px; padding-block:12px; flex-wrap:wrap; }
   .case-reel-intro { flex-basis:76vw; width:76vw; }
 
-  .galaxy-art { height:clamp(360px,85vw,560px); margin-top:24px; }
-  .galaxy-people-link { max-width:calc(100% - 36px); white-space:normal; min-height:48px; }
+  .galaxy-art { height:clamp(360px,85vw,560px); }
+  .galaxy-people-link { width:max-content; max-width:calc(100% - 36px); text-align:center; white-space:normal; min-height:48px; }
   .ttu { right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom)); width:54px; height:54px; }
   .ttu-orb { width:100%; height:100%; }
   .ttu-tip { display:none; }
@@ -175,7 +175,7 @@
   .work-card .frame,.work-card .img-slot>img { will-change:auto; }
   .work-card .cap { gap:12px; }
   .work-card .cap .yr { flex:none; font-size:16px; }
-  .flow-project-caption h3 { font-size:clamp(24px,6vw,34px); }
+  .flow-project-caption :is(h2,h3) { font-size:clamp(24px,6vw,34px); }
   .hero-beam .hb-wordmark .apar-logo { font-size:clamp(108px,31vw,178px); margin-left:-.062em; }
   .hero-beam .hero-h1 { --tagline-size:clamp(26px,6.5vw,32px); }
   .is-cinematic h2 { font-size:clamp(34px,8.5vw,48px); }

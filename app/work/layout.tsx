@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 // Case pages under /work/[slug] override this metadata via generateMetadata.
 export const metadata: Metadata = {
-  title: "Our work — APAR AGENTIVE CREACY",
+  title: "Featured Work - APAR AGENTIVE CREACY",
   description:
-    "Explore the APĀR world through a continuous cinematic journey — ideas, identities and experiences for ambitious brands.",
+    "Explore selected APĀR projects in brand identity, art direction and campaigns, and read the case studies behind the work.",
 };
 
 export default function WorkLayout({ children }: { children: React.ReactNode }) {

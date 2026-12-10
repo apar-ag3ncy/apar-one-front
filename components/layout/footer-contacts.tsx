@@ -1,3 +1,4 @@
+import { studioAddress, studioLines, studioMap } from "@/lib/studio-location";
 import Link from "next/link";
 import { HoverText } from "@/components/motion/hover-text";
 
@@ -75,7 +76,15 @@ export function FooterContacts({ icons = true }: { icons?: boolean }) {
       <div className="fcol">
         <dt className="fcol-h">Studio</dt>
         <dd className="fcol-details">
-          <span>Vile Parle East, Mumbai, India</span>
+          <a className="studio-map" href={studioMap} target="_blank" rel="noopener noreferrer"
+            aria-label={`${studioAddress}. Open in Google Maps (new tab)`} title="Open in Google Maps" data-liquid-skip>
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"
+              fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.75" />
+            </svg>
+            <span>{studioLines.map((line) => <span key={line}>{line} </span>)}</span>
+          </a>
           <Link href="/careers">Careers</Link>
         </dd>
       </div>

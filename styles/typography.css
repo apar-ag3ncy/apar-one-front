@@ -13,7 +13,7 @@ body :is(button,label,legend,nav a,.btn,.btn-ghost,.nav-cta,.case-btn,.glass-act
   .rr-cat,.fc-cat,.fc-go,.scroll-cue,.vf-action,.fcol a,.kicker,.tag-line,
   .stat .l,.case-stat .l,.pq-cue,.case-explore,.next-pull-label,.case-ph-cap,
   .client-story-index,.client-story-meta,.case-reel-kicker,.case-reel-note,
-  .case-reel-panel figcaption,.galaxy-eyebrow,.hero-feature-cap,
+  .case-reel-panel figcaption,.hero-feature-cap,
   .manifesto-meta,.manifesto-journey-top,.manifesto-kicker,.manifesto-art-label,
   .rc-control-name,.mm-close){
   font-family:var(--ui-font);

@@ -13,7 +13,7 @@ export function useFeaturedHover(root: RefObject<HTMLDivElement | null>) {
     media.add(DESKTOP_MOTION_QUERY, () => {
       const cleanups: (() => void)[] = [];
       root.current?.querySelectorAll<HTMLElement>(".flow-project").forEach(card => {
-        const title = card.querySelector<HTMLElement>("h3");
+        const title = card.querySelector<HTMLElement>(".flow-project-caption :is(h2,h3)");
         const arrow = card.querySelector<HTMLElement>(".flow-project-arrow");
         const letters = Array.from(card.querySelectorAll<HTMLElement>(".flow-letter-stack"));
         const windows = Array.from(card.querySelectorAll<HTMLElement>(".flow-letter-window"));

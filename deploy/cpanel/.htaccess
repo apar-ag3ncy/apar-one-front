@@ -11,6 +11,8 @@ RewriteCond %{HTTP_HOST} ^(www\.)?apar\.agency(?::[0-9]+)?$ [NC]
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://apar.agency%{REQUEST_URI} [R=301,L]
 
+RewriteRule ^manifesto(?:\.html)?/?$ /studio [R=301,L]
+
 RewriteRule ^api/careers/?$ api/careers/index.php [L]
 RewriteRule ^api/voice-feedback/?$ api/voice-feedback/index.php [L]
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f

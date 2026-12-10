@@ -13,7 +13,6 @@ import "@/styles/mobile-navigation.css";
 import "@/styles/internal-pages.css";
 import { AparLogoProvider } from "@/components/layout/apar-logo";
 import { Nav } from "@/components/layout/nav";
-import { ConditionalFooter } from "@/components/layout/conditional-footer";
 import { ScrollProgressBar } from "@/components/motion/scroll-progress-bar";
 import { TransitionProvider } from "@/components/layout/transition-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -69,10 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AparLogoProvider>
             <Nav />
             <TalkToUs />
-            <TransitionProvider>
-              {children}
-              <ConditionalFooter />
-            </TransitionProvider>
+            <TransitionProvider>{children}</TransitionProvider>
           </AparLogoProvider>
         </MotionProvider>
       </body>

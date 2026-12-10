@@ -12,19 +12,19 @@ import { HoverText } from "@/components/motion/hover-text";
 import { COMPACT_NAV_QUERY } from "@/lib/motion-policy";
 
 // Dark cinematic pages use light navigation.
-const DARK_ROUTES = new Set(["/", "/work", "/team", "/creative/reel-cover", "/creative/exploded-ring"]);
+const DARK_ROUTES = new Set(["/", "/team", "/creative/reel-cover", "/creative/exploded-ring"]);
 const isCasePage = (path: string) => /^\/work\/[^/]+$/.test(path);
 
 const LINKS = [
   { href: "/work", label: "Our work" },
   { href: "/what-we-do", label: "What we do" },
   { href: "/clients", label: "Clients" },
-  { href: "/manifesto", label: "Manifesto" },
-  { href: "/#studio", label: "Studio" },
+  { href: "/studio", label: "Studio" },
   { href: "/#contact", label: "Contact" },
 ];
-const MOBILE_PRIMARY = [{ href: "/", label: "Home" }, LINKS[0], LINKS[5]];
-const MOBILE_SECONDARY = LINKS.slice(1, 5);
+const isMobilePrimary = (link: { href: string }) => link.href === "/work" || link.href === "/#contact";
+const MOBILE_PRIMARY = [{ href: "/", label: "Home" }, ...LINKS.filter(isMobilePrimary)];
+const MOBILE_SECONDARY = LINKS.filter(link => !isMobilePrimary(link));
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -34,7 +34,6 @@ export function Nav() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname() ?? "";
   const onDark = DARK_ROUTES.has(pathname);
-  // The standalone film starts at the same compact header inset as on home.
   const compactHeader = scrolled || pathname === "/work";
 
   useEffect(() => {

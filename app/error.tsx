@@ -8,7 +8,7 @@ import { HoverText } from "@/components/motion/hover-text";
 /**
  * Route error boundary - catches a runtime error in any page and shows an
  * explanation with a retry, instead of Next's bare "Application error" screen
- * (or, on a dark case page, a blank dark screen). The nav and footer stay.
+ * (or, on a dark case page, a blank dark screen). The navigation stays available.
  */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
