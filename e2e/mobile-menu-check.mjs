@@ -141,7 +141,7 @@ async function checkLogoCycle(page, selectors) {
     const records = await page.evaluate(() => window.__aparLogoCycles.map(({ record }) => record));
     for (const record of records) {
       const order = record.order;
-      assert.deepEqual(order, order.includes('அ') ? ['अ', 'A', 'Ա', 'א', 'அ'] : ['अ', 'A', 'Ա', 'א']);
+      assert.deepEqual(order, ['अ', 'A', 'Ա', 'א']);
       assert.ok(record.synchronized, 'the header and hero switch letters together');
       assert.ok(record.sawDissolve, `${record.selector}: outgoing and incoming Fit text use tile masks`);
       const start = order.indexOf(record.glyphs[0]);

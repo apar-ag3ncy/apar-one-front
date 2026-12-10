@@ -11,11 +11,6 @@ const CORE_SCRIPTS = [
   { char: "א", family: "fit-vf" },
 ] as const;
 
-const SCRIPTS_WITH_TAMIL = [
-  ...CORE_SCRIPTS,
-  { char: "அ", family: '"fit-tamil-variable", "apar-fit-tamil-local"' },
-] as const;
-
 type FontState = "loading" | "latin" | "deva" | "both";
 const DISSOLVE_MS = 2200;
 const HOLD_MS = 1900;
@@ -24,7 +19,6 @@ const CYCLE_MS = DISSOLVE_MS + HOLD_MS;
 const LogoCycle = createContext<{
   fontState: FontState;
   index: number;
-  scripts: readonly { char: string; family: string }[];
   setVisibleCount: Dispatch<SetStateAction<number>>;
 } | null>(null);
 
@@ -35,8 +29,6 @@ export function AparLogoProvider({ children }: { children: ReactNode }) {
   const fontsReady = fontState === "both";
   const [index, setIndex] = useState(0);
   const nextSwapAt = useRef(0);
-  const [hasTamil, setHasTamil] = useState(false);
-  const scripts = hasTamil ? SCRIPTS_WITH_TAMIL : CORE_SCRIPTS;
 
   // Start the cycle once every glyph has its webfont.
   useEffect(() => {
@@ -52,18 +44,11 @@ export function AparLogoProvider({ children }: { children: ReactNode }) {
     const detect = async () => {
       if (!alive || detecting || !document.fonts) return;
       detecting = true;
-      // The optional Tamil webfont can arrive after the two bundled Fit faces.
-      const tamil = Promise.all([
-        load("fit-tamil-variable", "அ"),
-        load("apar-fit-tamil-local", "அ"),
-      ]);
       const [deva, latin] = await Promise.all([
         load("fit-devanagari-vf", "अPĀR"),
         load("fit-vf", "AԱאPĀR"),
       ]);
       if (alive) setFontState(latin ? (deva ? "both" : "latin") : (deva ? "deva" : "loading"));
-      const tamilFaces = await tamil;
-      if (alive) setHasTamil(tamilFaces.some(Boolean));
       detecting = false;
     };
     detect();
@@ -88,7 +73,7 @@ export function AparLogoProvider({ children }: { children: ReactNode }) {
         firstTick();
         return;
       }
-      setIndex(current => (current + 1) % scripts.length);
+      setIndex(current => (current + 1) % CORE_SCRIPTS.length);
       nextSwapAt.current = Date.now() + CYCLE_MS;
       timer = setTimeout(tick, CYCLE_MS);
     };
@@ -117,9 +102,9 @@ export function AparLogoProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };
-  }, [fontsReady, anyVisible, scripts.length]);
+  }, [fontsReady, anyVisible]);
 
-  return <LogoCycle.Provider value={{ fontState, index, scripts, setVisibleCount }}>{children}</LogoCycle.Provider>;
+  return <LogoCycle.Provider value={{ fontState, index, setVisibleCount }}>{children}</LogoCycle.Provider>;
 }
 
 export function AparLogo({ onDark = false, responsive = false }: { onDark?: boolean; responsive?: boolean }) {
@@ -128,7 +113,7 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
   const inView = useRef(false);
   const cycle = useContext(LogoCycle);
   if (!cycle) throw new Error("AparLogo requires AparLogoProvider");
-  const { fontState, index, scripts, setVisibleCount } = cycle;
+  const { fontState, index, setVisibleCount } = cycle;
   const fontsReady = fontState === "both";
 
   useEffect(() => {
@@ -163,13 +148,13 @@ export function AparLogo({ onDark = false, responsive = false }: { onDark?: bool
     return () => observer.disconnect();
   }, [responsive]);
 
-  const current = fontState === "latin" ? CORE_SCRIPTS[1] : fontState === "deva" ? CORE_SCRIPTS[0] : scripts[index % scripts.length];
+  const current = fontState === "latin" ? CORE_SCRIPTS[1] : fontState === "deva" ? CORE_SCRIPTS[0] : CORE_SCRIPTS[index];
 
   return (
     <span ref={containerRef} className={`apar-logo${responsive ? " apar-logo-responsive" : ""}${onDark ? " on-dark" : ""}`} data-fonts-ready={fontsReady ? "true" : undefined} data-font-state={fontState} aria-label="APAR" role="img">
       <span ref={wordmarkRef} className="apar-logo-inner" aria-hidden="true">
         <span className="apar-lead-wrap" dir="ltr">
-          {scripts.map((s) => {
+          {CORE_SCRIPTS.map((s) => {
             const visible = s === current;
             return (
               <span

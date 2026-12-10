@@ -41,14 +41,6 @@
   font-display: swap;
 }
 
-/* Also recognize an activated Fit Tamil Variable on the preview machine. */
-@font-face {
-  font-family: 'apar-fit-tamil-local';
-  src: local('FitTamilVariable-Regular'), local('Fit Tamil Variable Regular');
-  font-weight: 900;
-  unicode-range: U+0B85;
-}
-
 /* ============================================================
    shadcn / Radix theme tokens (used by the FAQ accordion + ui)
    ============================================================ */
@@ -131,7 +123,6 @@
   --fit-kannada:'fit-kannada-vf','Noto Sans Kannada',var(--brand-sans);
   --fit-hebrew:'fit-hebrew-vf','Noto Sans Hebrew',var(--brand-sans);
   --fit-armenian:'fit-armenian-vf','Noto Sans Armenian',var(--brand-sans);
-  --fit-tamil:'fit-tamil-variable','Noto Sans Tamil',var(--brand-sans);
   --fit-arabic:'fit-arabic-vf','Noto Sans Arabic',var(--brand-sans);
   --ease:cubic-bezier(.2,.7,.25,1);
   --spring:cubic-bezier(.22,1,.36,1);

@@ -223,26 +223,22 @@ test('the sequence is fixed and the header scales to its reserved width', async 
   await logo.flush();
   assert.equal(logo.containsArtwork(), false);
   assert.deepEqual(logo.glyphs(), glyphOrder);
-  assert.deepEqual([...new Set(logo.requests.map(request => request.glyph))].sort(), ['अPĀR', 'AԱאPĀR', 'அ'].sort());
+  assert.deepEqual([...new Set(logo.requests.map(request => request.glyph))].sort(), ['अPĀR', 'AԱאPĀR'].sort());
   assert.equal(logo.properties.get('--apar-logo-scale'), '0.8');
   logo.resize(79); assert.equal(logo.properties.get('--apar-logo-scale'), '1');
   logo.unmount();
 });
 
-for (const tamil of ['fit-tamil-variable', 'apar-fit-tamil-local']) {
-  test(`the two wordmarks include live அ after Hebrew when ${tamil} is loaded`, async () => {
-    const logo = mountLogo({ families: [...fontFamilies, tamil], withHero: true });
-    await logo.flush();
-    assert.deepEqual(logo.glyphs(), [...glyphOrder, 'அ']);
-    logo.intersect(true);
-    logo.intersect(true, logo.heroElement);
-    await logo.advance(holdMs + 3 * cycleMs);
-    assert.deepEqual([logo.glyph(), logo.heroGlyph()], ['அ', 'அ']);
-    await logo.advance(cycleMs);
-    assert.deepEqual([logo.glyph(), logo.heroGlyph()], ['अ', 'अ']);
-    logo.unmount();
-  });
-}
+test('extra installed fonts cannot extend the four-letter header and hero cycle', async () => {
+  const logo = mountLogo({ families: [...fontFamilies, 'fit-tamil-variable', 'apar-fit-tamil-local', 'apar-preview-telugu'], withHero: true });
+  await logo.flush();
+  assert.deepEqual(logo.glyphs(), glyphOrder);
+  logo.intersect(true);
+  logo.intersect(true, logo.heroElement);
+  await logo.advance(holdMs + 3 * cycleMs);
+  assert.deepEqual([logo.glyph(), logo.heroGlyph()], ['अ', 'अ']);
+  logo.unmount();
+});
 
 test('script changes wait for the hero entrance to finish', async () => {
   const logo = mountLogo(); await logo.flush();
